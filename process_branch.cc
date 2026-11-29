@@ -93,6 +93,12 @@ Node::OpStatusRef Process::current_scope() {
 
 }
 
+Node::OpStatus Process::lookup(const string&name) {
+
+ }
+ void  Process::add(const string&name, ptr_U value) {
+
+ }
 
 //------------------------------------------------------------------------ 
 ProcessBranch::ProcessBranch(Meta*r) :  m_root(r){

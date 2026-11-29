@@ -25,6 +25,8 @@ public :
   OpStatusRef current_scope();
   OpStatusRef front_scope();
 
+  OpStatus lookup(const string&name) override ;
+  void  add(const string&name, ptr_U value) override ;
 };
 
 }

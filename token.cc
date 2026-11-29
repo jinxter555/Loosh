@@ -16,6 +16,16 @@ Token::Token() : Node(Node::Type::Token) {}
 
 unique_ptr<Token> Token::create(Op op, Value v, UnsignedInteger l, UnsignedInteger c ) { 
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
+  //return create(op, Node::create(move(v)), l, c);
+
+  switch(op) {
+  case Op::identifier:
+    return create(op, Node::create(move(v), Node::Type::Identifier), l, c);
+  case Op::identifier_g:
+    return create(op, Node::create(move(v), Node::Type::Identifier_g), l, c);
+  case Op::identifier_m:
+    return create(op, Node::create(move(v), Node::Type::Identifier_m), l, c);
+  }
   return create(op, Node::create(move(v)), l, c);
   
   /*
@@ -56,7 +66,10 @@ Node::ptr_R Token::value() {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
   auto const &cc_vec  = get<Vector>(m_value);
   auto &value = cc_vec[static_cast<UnsignedInteger>(Token::Index::value)];
-  return value->value();
+  auto ret_value= value->value();
+  //MYLOGGER_MSG(trace_function, "value: " + ret_value->_to_str() ", mtype " +  Node::_to_str(ret_value->m_type) ,  SLOG_NODE_OP)
+  MYLOGGER_MSG(trace_function, "value: " + ret_value->_to_str() + ", " + Node::_to_str(ret_value->_get_type()) ,  SLOG_NODE_OP)
+  return ret_value;
 }
 
 string Token::_to_str() const {

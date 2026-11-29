@@ -46,6 +46,8 @@ public:
   OpStatusRef current_scope();
   void  pop_scope();
 
+  OpStatus lookup(const string&name) override ;
+  void  add(const string&name, ptr_U value) override ;
 
 
 

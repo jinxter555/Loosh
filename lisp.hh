@@ -54,7 +54,10 @@ public:
 
 
   Node::OpStatus eval(Node& process, Node& code);
+
   Node::OpStatus eval(Node& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+
+  Node::OpStatus eval_lisp_op(Node& process, Node::Vector& cc_vec_code, UnsignedInteger start, Op op);
 
    // eval individual items and return vec
   Node::OpStatus eval_each_element(Node& process, Node::Vector& cc_vec_code, UnsignedInteger start);

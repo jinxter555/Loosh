@@ -39,6 +39,7 @@ Node::OpStatus Lisp::eval(Node& process, Node& code) {
   case Node::Type::Token: {
     //cout << "eval token " <<  code._to_str() << "\n";
     auto value = code.value();
+    //cout << clean_function_name() + ": value : " << *value <<  ", mtype:" << Node::_to_str(value->m_type) + "\n\n";
     auto ret_status = eval(process, *value);
     if(!ret_status.first) {
       cerr << "eval token error:" << code._to_str() << "\n";
@@ -53,7 +54,9 @@ Node::OpStatus Lisp::eval(Node& process, Node& code) {
     cout << "Identifier: " <<  code << "\n";
     break;
   }
-  default: {}}
+  default: {
+    //cout << clean_function_name() + "default: " << code <<  "mtype: " << Node::_to_str(code.m_type) + "\n";
+  }}
   
   return {true, code.clone()};
 }
@@ -62,48 +65,71 @@ Node::OpStatus Lisp::eval(Node& process, Node::Vector& cc_vec, UnsignedInteger s
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
   if(cc_vec.size() == 0) return {true, Node::create()};
 
+  ////auto &node_head = cc_vec[start]->get_node();
   auto op_node_status = eval(process, *cc_vec[start]);
+  auto &node_head  = *op_node_status.second;
 
 
-  if(op_node_status.second->m_type != Node::Type::Op) {
-    string msg = "first element of list is not a lisp operator  " ;
-    cerr << clean_function_name() <<  ":" + msg << "\n";
-    spdlog::error(msg);
-    return {false, Node::create_error(Node::Error::Type::IndexWrongType, msg)};
+  switch (node_head.m_type) {
+  case Node::Type::Op: {
+    //cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
+
+    return Lisp::eval_lisp_op(process, cc_vec, start+1, node_head._get_op());
   }
+  case Node::Type::Identifier: 
+  case Node::Type::Identifier_g:
+  case Node::Type::Identifier_m: {
+    cout << clean_function_name() +":" << "identifier"
+       << "op node status: " << node_head 
+       << "op node status: mtype " << Node::_to_str( node_head.m_type) << "\n\n";
+  }
+  
+  default:{
+    cout << clean_function_name() +":" << "status: " << node_head << "\n";
+    return Lisp::eval_each_element(process, cc_vec, start);
+  }}
 
-  switch(op_node_status.second->_get_op()) {
-  case Node::Op::add: {
+}
+
+Node::OpStatus Lisp::eval_lisp_op(Node& process, Node::Vector& cc_vec, UnsignedInteger start, Node::Op op){
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+  if(cc_vec.size() == 0) return {true, Node::create()};
+
+  //switch(op_node_status.second->_get_op()) {
+
+  switch(op) {
+  case Op::add: {
     //cout << "op status add: " <<  op_node_status << "\n";
-    auto result_status = add(process, cc_vec, start+1) ;
-    //cout << "add result status : " <<  result_status << "\n";
+    auto result_status = add(process, cc_vec, start) ;
+    cout << "add result status : " <<  result_status << "\n";
     return result_status;
   }
-  case Node::Op::sub: {
-    cout << "op status sub: " <<  op_node_status << "\n";
+  case Op::sub: {
+    //cout << "op status sub: " <<  op_node_status << "\n";
     //return {true, Node::create(true)};
     break;
   }
-  case Node::Op::mul: {
+  case Op::mul: {
     //cout << "op status mul: " <<  op_node_status << "\n";
-    auto result_status = mul(process, cc_vec, start+1) ;
+    auto result_status = mul(process, cc_vec, start) ;
 
     //cout << "mul result status : " <<  result_status << "\n";
     return result_status;
   }
-  case Node::Op::setq: {
-    cout << "setq: " <<  op_node_status << "\n";
+  case Op::setq: {
+    //cout << "setq: " <<  op_node_status << "\n";
     return {true, Node::create()};
   }
-  case Node::Op::print: {
+  case Op::print: {
     //cout << "op status add: " <<  op_node_status << "\n";
-    auto result_status = eval_each_element(process, cc_vec, start+1) ;
+    auto result_status = eval_each_element(process, cc_vec, start) ;
     cout << result_status << "\n";
     return {true, Node::create(Atom::ok)};
   }
+  default:{
+    cout << "unknown lisp op: " <<  Lisp::_to_str(op) << "\n";
 
-
-  default:{}}
+  }}
 
 
   return {true, Node::create(true)};

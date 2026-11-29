@@ -33,6 +33,7 @@ friend class Scope;
 friend class Frame;
 friend class ostream;
 
+
 public:
 
   enum class Op  : int
@@ -40,7 +41,7 @@ public:
   , root, nil, kernel, system, process, branch, namespace_, interpreter
   , class_, private_, new_, delete_, clone, use
   , error, noop, op
-  , identifier, scalar, literal, quote, unquote, list, deque, vector, hash, ihash, object
+  , identifier, identifier_g, identifier_m, scalar, literal, quote, unquote, list, deque, vector, hash, ihash, object
   , atom, symbol, integer_, float_, number, string_, cc_vector, cc_list, cc_deque, cc_map, cc_imap
   , typeof_, size, is_atom, is_integer, is_float, is_string, is_list, is_deque, is_vector, is_cc_list, is_hash, is_ihash
   , var, setq, setq_index, assign

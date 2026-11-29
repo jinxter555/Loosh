@@ -28,15 +28,16 @@ public :
   Node::OpStatus immute_add(UnsignedInteger atom_name, Node::ptr_U) ;
   Node::OpStatus arg_add(UnsignedInteger atom_name, Node::ptr_U) ;
   
-  void  add(const string&name, ptr_U value);
-  Node::OpStatus lookup(const string&name);
+  // set to allow vars
+  void  add(const string&name, ptr_U value) override; // to allow mutable
+  Node::OpStatus lookup(const string&name) override; 
 
   Symbols* get_symbols();
 /*
   OpStatus add_or_lookup(const string&name) override;
   OpStatus lookup(const string&name) override;
   Lookup_t add(const string&name) override;
-  Lookup_t set(const string&name) override;
+  Lookup_t set(const string&name) override; 
 */
 
 

@@ -47,7 +47,8 @@ unique_ptr<Node> Node::clone() const {
     else if constexpr (is_same_v<U, string>) {
       auto uptr = create(arg); // create a new objec with same value
       uptr->m_type = m_type;
-      if(m_type == Type::Identifier) uptr->type_set_identifier();
+      //cout << "cloning string: " << Node::_to_str(m_type) << "\n";
+      //if(m_type == Type::Identifier) uptr->type_set_identifier();
       return uptr; }
 
     else if constexpr(

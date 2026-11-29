@@ -197,7 +197,11 @@ Node Node::get_type() const {
   return m_type; 
 }
 
-Node::ptr_R Node::value() { return this; }
+Node::ptr_R Node::value() { 
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
+  MYLOGGER_MSG(trace_function, "value: " + _to_str() + ", " + _to_str(m_type),  SLOG_NODE_OP)
+  return this; 
+}
 
 
 //------------------------------------------------------------------------ _get
