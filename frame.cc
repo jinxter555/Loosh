@@ -30,7 +30,8 @@ Node::ptr_R Frame::push_scope() {
   //auto scope = make_unique<Scope>();
   auto scope = make_unique<Scope>();
   auto ptr = scope.get();
-  array_push_back(move(scope));
+  //array_push_back(move(scope));
+  m_vector_array->push_back(move(scope));
   return ptr;
 }
 void Frame::pop_scope() {
@@ -46,8 +47,22 @@ void Frame::pop_scope() {
 }
 
 
-Node::OpStatusRef Frame::current_scope() { return array_back(); }
-Node::OpStatusRef Frame::front_scope() { return array_front(); }
+Scope* Frame::current_scope() { 
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
+  AUTO_TRACE();
+
+  auto  scope_ref = m_vector_array->back();
+  auto ptr = dynamic_cast<Scope*>( &scope_ref.second);
+  if(ptr==nullptr) {
+    cerr << clean_function_name() + ": is nullptr!\n";
+  }
+  return ptr;
+
+ // return array_back(); 
+}
+Scope* Frame::front_scope() { 
+  //return array_front(); 
+}
 
 Node::OpStatus Frame::lookup(const string&name) {
 
@@ -57,4 +72,5 @@ void  Frame::add(const string&name, ptr_U value) {
 
 }
 
+//Node::OpStatus Frame::atom_add(UnsignedInteger key, unique_ptr<Node> ) {}
 }

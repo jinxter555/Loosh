@@ -191,6 +191,7 @@ public:
   static string _to_str(const Vector&l) ;
   static string _to_str(const List&l) ;
   static string _to_str(const DeQue&l) ;
+  static string _to_str(const Set&s) ;
   static string _to_str(Type type);
   //Node to_str() const;
 
@@ -421,13 +422,12 @@ private:
 
 
 class Meta: public Node {
+friend class scope;
 protected:
-  Node *m_info_map, *m_string_map, *m_vector_array, *m_atom_map,
-    *m_parent,  *m_meta_lock, *m_walker_count, *m_cc_class
-
-   ;
 
 public:
+  Node *m_info_map, *m_string_map, *m_vector_array, *m_atom_map, *m_parent,  *m_meta_lock, *m_walker_count, *m_cc_class ;
+
   Meta();
   //Meta(Node::Type t) ;
 

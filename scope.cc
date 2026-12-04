@@ -115,5 +115,6 @@ Symbols* Scope::get_symbols() {
 }
 
 
+//Node::OpStatus Scope::atom_add(UnsignedInteger key, unique_ptr<Node> ) {}
 
 }

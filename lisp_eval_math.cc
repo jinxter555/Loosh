@@ -7,7 +7,7 @@
 namespace Loosh 
 {
 
-Node::OpStatus Lisp::add(Node& process, const Vector& cc_vec, UnsignedInteger start) {
+Node::OpStatus Lisp::add(Process& process, const Vector& cc_vec, UnsignedInteger start) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
   unique_ptr<Node> result = make_unique<Node>(0);
   UnsignedInteger s = cc_vec.size();
@@ -26,7 +26,7 @@ Node::OpStatus Lisp::add(Node& process, const Vector& cc_vec, UnsignedInteger st
   return {true, move(result)};
 }
 
-Node::OpStatus Lisp::mul(Node& process, const Vector& cc_vec, UnsignedInteger start) {
+Node::OpStatus Lisp::mul(Process& process, const Vector& cc_vec, UnsignedInteger start) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
   unique_ptr<Node> result = make_unique<Node>(1);
   UnsignedInteger s = cc_vec.size();

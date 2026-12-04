@@ -22,11 +22,12 @@ public :
   void pop_scope();
   UnsignedInteger scope_size() const;
   //Scope* scope_current();
-  OpStatusRef current_scope();
-  OpStatusRef front_scope();
+  Scope* current_scope();
+  Scope* front_scope();
 
   OpStatus lookup(const string&name) override ;
   void  add(const string&name, ptr_U value) override ;
+//  OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) override;
 };
 
 }

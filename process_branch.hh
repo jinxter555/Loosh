@@ -39,16 +39,17 @@ public:
   Node::OpStatus get_pid() ;
 
   Frame* push_frame();
-  OpStatusRef current_frame();
+  Frame* current_frame();
   void  pop_frame();
 
   Scope *push_scope();
-  OpStatusRef current_scope();
+  Scope* current_scope();
+
   void  pop_scope();
 
   OpStatus lookup(const string&name) override ;
   void  add(const string&name, ptr_U value) override ;
-
+  //OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) override;
 
 
 };

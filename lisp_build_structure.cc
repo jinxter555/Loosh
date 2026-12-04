@@ -37,7 +37,7 @@ Node::OpStatus Lisp::parse_build(Node& tokens) {
   auto &list = get<Node::List>(tokens.m_value);
 
 
-  if(head_status.second->m_type == Node::Type::LispOp) {
+  if(head_status.second->m_type == Node::Type::Op) {
 
     Lisp::Op op_head = get<Lisp::Op>(head_status.second->m_value);
     MYLOGGER_MSG(trace_function, string("LispOp: ") + Lisp::_to_str(op_head), SLOG_FUNC_INFO+30);

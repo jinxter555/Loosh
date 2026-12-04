@@ -77,28 +77,42 @@ void Process::pop_frame() {
   frame_vec->pop_back();
 }
 
-Node::OpStatusRef Process::current_frame() {
+Frame* Process::current_frame() {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
-  return  frame_vec->back();
-}
-Node::OpStatusRef Process::current_scope() {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
-  auto current_frame = frame_vec->back();
-  if(!current_frame.first)  {
-
-    cerr <<  clean_function_name () + ": current scope error \n";
+  //return  dynamic_cast<Frame*>(&frame_vec->back().second);
+  auto ptr = dynamic_cast<Frame*>(&frame_vec->back().second);
+  if(ptr==nullptr) {
+    cerr << clean_function_name() + ": is nullptr!\n";
   }
-  return current_frame.second.back();
 
+  return  ptr;
+}
+
+//Node::OpStatusRef Process::current_scope() {
+Scope* Process::current_scope() {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
+  //auto current_frame = frame_vec->back();
+  //if(!current_frame.first)  { cerr <<  clean_function_name () + ": current scope error \n"; }
+  auto frame = current_frame();
+
+  return frame->current_scope();
+  //return current_frame.second.back();
+  //return dynamic_cast<Scope*>( &frame->back().second);
+  /*
+  auto ptr = dynamic_cast<Scope*>( &frame->back().second);
+  if(ptr==nullptr) {
+    cerr << clean_function_name() + ": is nullptr!\n";
+  }
+  return ptr;
+*/
 
 }
 
 Node::OpStatus Process::lookup(const string&name) {
 
  }
- void  Process::add(const string&name, ptr_U value) {
-
- }
+ void  Process::add(const string&name, ptr_U value) { }
+//Node::OpStatus Process::atom_add(UnsignedInteger key, unique_ptr<Node> ) {}
 
 //------------------------------------------------------------------------ 
 ProcessBranch::ProcessBranch(Meta*r) :  m_root(r){
@@ -141,17 +155,17 @@ Process* ProcessBranch::create_kernel() {
   auto current_scope = proc->current_scope();
   auto symbols = Symbols::create();
 
-  if(!current_scope.first) {
-    cerr <<  clean_function_name() +  ": error current scope !\n";
-    return nullptr;
-  }
+  
+  if(!current_scope) { cerr <<  clean_function_name() +  ": error current scope and  is nullptr !\n"; return nullptr; }
 
   //current_scope.second.set(symbols_index, move(symbols)); //
-  current_scope.second.set(0ll, move(symbols)); //
+  //current_scope->set(0ll, move(symbols)); //
+  //current_scope->array_push_back(move(symbols)); //
+  current_scope->m_vector_array[0] = move(symbols); //
 
   auto ptr = proc.get();
 
-  m_process->atom_add(0,  move(proc));
+  m_process->atom_add(Atom::kernel,  move(proc));
   return ptr; 
 }
 

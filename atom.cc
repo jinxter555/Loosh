@@ -85,6 +85,8 @@ const Node::UnsignedInteger Atom::awk=str_to_atom("awk");
 const Node::UnsignedInteger Atom::grep=str_to_atom("grep");
 const Node::UnsignedInteger Atom::egrep=str_to_atom("egrep");
 
+const Node::UnsignedInteger Atom::kernel=str_to_atom("kernel");
+
 const Node::UnsignedInteger Atom::scope=str_to_atom("scope");
 const Node::UnsignedInteger Atom::frame=str_to_atom("frame");
 const Node::UnsignedInteger Atom::process=str_to_atom("process");

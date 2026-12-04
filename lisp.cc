@@ -8,6 +8,7 @@
 
 #define SLOG_DEBUG_TRACE_FUNC
 #include "scope_logger.hh"
+#include "scope.hh"
 
 
 namespace Loosh 
@@ -31,7 +32,7 @@ Lisp::Lisp(Tree*t, LispReader&r)
 }
 
 
-Node::OpStatus Lisp::eval(Node& process, Node& code) {
+Node::OpStatus Lisp::eval(Process& process, Node& code) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
 
 
@@ -61,7 +62,7 @@ Node::OpStatus Lisp::eval(Node& process, Node& code) {
   return {true, code.clone()};
 }
 
-Node::OpStatus Lisp::eval(Node& process, Node::Vector& cc_vec, UnsignedInteger start){
+Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedInteger start){
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
   if(cc_vec.size() == 0) return {true, Node::create()};
 
@@ -79,19 +80,29 @@ Node::OpStatus Lisp::eval(Node& process, Node::Vector& cc_vec, UnsignedInteger s
   case Node::Type::Identifier: 
   case Node::Type::Identifier_g:
   case Node::Type::Identifier_m: {
-    cout << clean_function_name() +":" << "identifier"
-       << "op node status: " << node_head 
-       << "op node status: mtype " << Node::_to_str( node_head.m_type) << "\n\n";
+    //cout << clean_function_name() +":" << "identifier" << "node head: " << node_head << "node head: mtype " << Node::_to_str( node_head.m_type) << "\n\n";
+    auto scope = process.current_scope();
+    if(!scope ) {
+      cerr  << clean_function_name() + "nullptr :scope status: " << scope->_to_str() << "\n";
+      return {false, Node::create()};
+    }
+    cout << clean_function_name() +":" << " scope:\n" << scope->_to_str() << "\n\n";
+    //cout << clean_function_name() +":" << " identifier" << "node head: " << node_head << ", : mtype " << Node::_to_str( node_head.m_type) << "\n\n";
+    return {true, Node::create()};
+
+    //scope_status.second.lookup
+
+
   }
   
   default:{
-    cout << clean_function_name() +":" << "status: " << node_head << "\n";
+    cout << clean_function_name() +": " << " node_head: " << node_head._to_str() << "\n";
     return Lisp::eval_each_element(process, cc_vec, start);
   }}
 
 }
 
-Node::OpStatus Lisp::eval_lisp_op(Node& process, Node::Vector& cc_vec, UnsignedInteger start, Node::Op op){
+Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, UnsignedInteger start, Node::Op op){
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
   if(cc_vec.size() == 0) return {true, Node::create()};
 
@@ -118,6 +129,14 @@ Node::OpStatus Lisp::eval_lisp_op(Node& process, Node::Vector& cc_vec, UnsignedI
   }
   case Op::setq: {
     //cout << "setq: " <<  op_node_status << "\n";
+    //auto scope = process.cur
+    auto scope= process.current_scope();
+    if(!scope) {
+      cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
+      return {false, Node::create()};
+    }
+    cout << "setq: cc_vec" <<  Node::_to_str( cc_vec) << "\n";
+    scope->add(cc_vec[start]->_to_str(), move(cc_vec[start+1]) );
     return {true, Node::create()};
   }
   case Op::print: {
@@ -136,7 +155,7 @@ Node::OpStatus Lisp::eval_lisp_op(Node& process, Node::Vector& cc_vec, UnsignedI
 }
 
 
-Node::OpStatus Lisp::eval_each_element(Node& process, Node::Vector& cc_vec, UnsignedInteger start){
+Node::OpStatus Lisp::eval_each_element(Process& process, Node::Vector& cc_vec, UnsignedInteger start){
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
 
   Vector result_vec;

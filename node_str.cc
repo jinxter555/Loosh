@@ -125,6 +125,10 @@ string Node::_to_str() const {
   case Type::Map: {
       auto& map = get<Map>(m_value);
       return _to_str(map);}
+  case Type::Set: {
+      auto& set = get<Set>(m_value);
+      return _to_str(set);}
+
 
   case Type::Raw: {
     //cout << "\nraw to_str()\n";
@@ -299,6 +303,15 @@ string Node::_to_str(const IMap&cc_imap) {
   return (outstr);
 }
 
+//----------------------------------- cc map
+string Node::_to_str(const Set&s) {
+  string outstr;
+
+ for (const auto& element : s) {
+    outstr += Atom::atom_to_str_imap( element );
+  }
+  return "Set{" +  outstr + "}";
+}
 
 
 };

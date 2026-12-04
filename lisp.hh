@@ -53,18 +53,18 @@ public:
   Node::OpStatus str_to_op(const string &input) ; // convert lisp string op keyword string 
 
 
-  Node::OpStatus eval(Node& process, Node& code);
+  Node::OpStatus eval(Process& process, Node& code);
 
-  Node::OpStatus eval(Node& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus eval(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
-  Node::OpStatus eval_lisp_op(Node& process, Node::Vector& cc_vec_code, UnsignedInteger start, Op op);
+  Node::OpStatus eval_lisp_op(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, Op op);
 
    // eval individual items and return vec
-  Node::OpStatus eval_each_element(Node& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus eval_each_element(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
 
-  Node::OpStatus add(Node& process, const  Vector& vector, UnsignedInteger start) ;
-  Node::OpStatus mul(Node& process, const  Vector& vector, UnsignedInteger start) ;
+  Node::OpStatus add(Process& process, const  Vector& vector, UnsignedInteger start) ;
+  Node::OpStatus mul(Process& process, const  Vector& vector, UnsignedInteger start) ;
 
   //-- utilies to communicate with out side. aka interactive 
   Node::OpStatus run_program(int argc, char *argv[]) override; // create module structure 

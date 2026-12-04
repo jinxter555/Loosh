@@ -21,16 +21,19 @@ public :
   unique_ptr<Scope> create_child() ;
 
   Node::OpStatus table_add(const string&name, Node::ptr_U) ;
+  Node::OpStatus table_add(UnsignedInteger atom_name, Node::ptr_U) ;
+  /*
   Node::OpStatus immute_add(const string&name, Node::ptr_U) ;
   Node::OpStatus arg_add(const string&name, Node::ptr_U) ;
 
-  Node::OpStatus table_add(UnsignedInteger atom_name, Node::ptr_U) ;
   Node::OpStatus immute_add(UnsignedInteger atom_name, Node::ptr_U) ;
   Node::OpStatus arg_add(UnsignedInteger atom_name, Node::ptr_U) ;
-  
+  */
+
   // set to allow vars
   void  add(const string&name, ptr_U value) override; // to allow mutable
   Node::OpStatus lookup(const string&name) override; 
+//  OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) override;
 
   Symbols* get_symbols();
 /*
