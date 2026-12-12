@@ -2,6 +2,7 @@
 
 #include "frame.hh"
 #include "scope.hh"
+#include "atom.hh"
 
 #include "trace_guard.hh"
 #define SLOG_DEBUG_TRACE_FUNC
@@ -12,23 +13,27 @@ using namespace  std;
 namespace Loosh 
 {
 
-Frame::Frame() : Environment() {}
+Frame::Frame() : Environment() {
+  m_cc_class->set_value_type(Atom::frame, Node::Type::Atom);
+}
 
-unique_ptr<Frame> Frame::create(ptr_R parent_node) {
+unique_ptr<Frame> Frame::create(ptr_R parent_node, Symbols *symbols) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
   AUTO_TRACE();
   auto frame = make_unique<Frame>();
   frame->set_parent(parent_node);
+  frame->push_scope(symbols);
   return frame;
 }
 
-unique_ptr<Frame> Frame::create_child() { return create(this); }
+unique_ptr<Frame> Frame::create_child(Symbols*symbols) { return create(this, symbols); }
 
-Node::ptr_R Frame::push_scope() {
+Node::ptr_R Frame::push_scope(Symbols *symbols) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
   AUTO_TRACE();
   //auto scope = make_unique<Scope>();
-  auto scope = make_unique<Scope>();
+  auto current_scope_ptr  = current_scope();
+  auto scope = make_unique<Scope>(current_scope_ptr, symbols);
   auto ptr = scope.get();
   //array_push_back(move(scope));
   m_vector_array->push_back(move(scope));
@@ -50,6 +55,8 @@ void Frame::pop_scope() {
 Scope* Frame::current_scope() { 
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
   AUTO_TRACE();
+
+  if(m_vector_array->_size() == 0 ) return nullptr;
 
   auto  scope_ref = m_vector_array->back();
   auto ptr = dynamic_cast<Scope*>( &scope_ref.second);

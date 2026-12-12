@@ -4,6 +4,8 @@
 #include <vector>
 #include <memory>
 #include <unordered_map>
+#include "symbols.hh"
+#include "process.hh"
 
 using namespace std;
 namespace Loosh 
@@ -19,11 +21,13 @@ using OpStatus = pair<bool, unique_ptr<Node>>;
 using OpStatusRef = pair<bool, Node&>;
 
 protected:
-  unique_ptr<Meta> root;
+  unique_ptr<Symbols> symbols;
+  unique_ptr<Process> root;
 public:
   Tree();
-  Tree(unique_ptr<Meta> r);
-  Meta* get_root() ;
+  //Tree(unique_ptr<Scope> r);
+  Process* get_root() ;
+  Process* get_kernel() ;
   /*
   OpStatus set_branch(const vector<string>&path, unique_ptr<Meta>child);
   OpStatus delete_branch(const vector<string>&path);

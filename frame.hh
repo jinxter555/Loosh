@@ -2,6 +2,7 @@
 #include "defs.hh"
 #include "environment.hh"
 #include "scope.hh"
+#include "symbols.hh"
 
 
 using namespace  std;
@@ -12,13 +13,13 @@ public :
   //enum Index {Immute, Arg, Var, count};
 
   Frame();
-  static unique_ptr<Frame> create(ptr_R parent_node=nullptr) ;
-  unique_ptr<Frame> create_child() ;
+  static unique_ptr<Frame> create(ptr_R parent_node, Symbols *symbols) ;
+  unique_ptr<Frame> create_child(Symbols*symbols) ;
 
 
 
   //Node::OpStatus push_scope();
-  ptr_R push_scope();
+  ptr_R push_scope(Symbols *symbols);
   void pop_scope();
   UnsignedInteger scope_size() const;
   //Scope* scope_current();

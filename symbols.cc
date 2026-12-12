@@ -14,13 +14,17 @@ using namespace std;
 namespace Loosh {
 
 Symbols::Symbols() : Meta() {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
   m_cc_class->set_value_type(Atom::symbols, Node::Type::Atom);
+  cout << clean_function_name() + " static cast symbols.m_type(): " << static_cast<int>(m_type) << "\n";
   add(LOOSH_SYMBOLS);
 }
 
 Node::Lookup_t Symbols::add(const string&name) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
   AUTO_TRACE();
+
+  cout << clean_function_name() + " static cast symbols.m_type(): " << static_cast<int>(m_type) << "\n";
 
   UnsignedInteger symbol_index = m_vector_array->_size();
   m_vector_array->push_back(Node::create(name));
@@ -29,34 +33,58 @@ Node::Lookup_t Symbols::add(const string&name) {
 
 }
 
-Node::OpStatus Symbols::lookup(const string&name) {
+string Symbols::_to_str() const {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
+  AUTO_TRACE();
+  return "Symbols:{" + Meta::_to_str() + " }";
+}
+
+Symbols::LookupStatus Symbols::lookup(const string&name) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
   AUTO_TRACE();
 
+  //cout << clean_function_name() + " Meta::symbols.to_str(): " << Meta::_to_str() << "\n";
+  //cout << clean_function_name() + " symbols.m_type(): " << Node::_to_str(m_type) << "\n";
+  //cout << clean_function_name() + " static cast symbols.m_type(): " << static_cast<int>(m_type) << "\n";
+  //cout << clean_function_name() + " symbols._to_str(): " << Symbols::_to_str() << "\n";
+  //cout << clean_function_name() + " m str map: " << m_string_map->_to_str() << "\n";
   if(m_string_map->_has_key(name)) {
     auto idx = (*m_string_map)[name].second._get_unsigned_integer();
-    return {true, Node::create(idx)};
+    return {true, idx};
   } else {
-    return {false, Node::create()};
+    return {false, 0};
   }
 
 }
 
-Node::OpStatus Symbols::add_or_lookup(const string&name) {
+Node::Lookup_t Symbols::add_or_lookup(const string&name) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
   AUTO_TRACE();
 
   if(m_string_map->_has_key(name)) {
-    auto idx = (*m_string_map)[name].second._get_unsigned_integer();
-    return {true, Node::create(idx)};
+    auto symbol_index = (*m_string_map)[name].second._get_unsigned_integer();
+    return symbol_index;
   } else {
     UnsignedInteger symbol_index = m_vector_array->_size();
     m_string_map->add(name, Node::create(symbol_index));
-    return {true,  Node::create(symbol_index)};
+    m_vector_array->push_back(Node::create(name));
+    return symbol_index;
   }
 
 }
 
 unique_ptr<Symbols> Symbols::create() { return make_unique<Symbols>(); }
+
+bool Symbols::is_symbols() const {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
+  if(cc_class_get() == Atom::symbols) {
+    cout << "is symbols true\n";
+    return true;
+  } else {
+    cout << "is symbols false\n";
+    return false;
+
+  }
+}
 
 }

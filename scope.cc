@@ -13,17 +13,18 @@ using namespace  std;
 namespace Loosh 
 {
 
-Scope::Scope() : Environment() {
+Scope::Scope(ptr_R parent_node, Symbols* symbols) : Environment(), m_symbols(symbols) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
   auto arg = Node::create(Node::Type::Set);
   auto immute = Node::create(Node::Type::Set);
   auto table = Node::create(Node::Type::Set);
 
-  auto symbols = Symbols::create();
+  m_cc_class->set_value_type(Atom::scope, Node::Type::Atom);
 
   m_arg = arg.get();
   m_immute = immute.get();
   m_table = table.get();
+
 
   atom_add(Atom::arg, move(arg));
   atom_add(Atom::immute, move(immute));
@@ -34,31 +35,28 @@ Scope::Scope() : Environment() {
   }else {
     m_vector_array->resize(LOOSH_SYMBOLS_RESERVE_COUNT);
   }
-  m_symbols = symbols.get();
-  m_vector_array[0] = move(symbols);
+
+
+  m_symbols = symbols;
+  //m_vector_array[0] = Node::create(symbols);
+  m_vector_array->set(0, Node::create(symbols));
+  //m_vector_array->push_back( Node::create(symbols));
+  set_parent(parent_node);
 
 }
 
-Scope::Scope(Symbols *symbols) : Environment(), m_symbols(symbols) {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
-  if(symbols->_size() > LOOSH_SYMBOLS_RESERVE_COUNT) {
-    m_vector_array->resize(symbols->_size());
-  }else {
-    m_vector_array->resize(LOOSH_SYMBOLS_RESERVE_COUNT);
-  }
-  m_vector_array[0] = symbols;
-}
 
-unique_ptr<Scope> Scope::create(ptr_R parent_node)  {
+unique_ptr<Scope> Scope::create(ptr_R parent_node, Symbols *symbols)  {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
-  auto ptr = make_unique<Scope>();
-  ptr->set_parent(parent_node);
-  return ptr;
+  return make_unique<Scope>(parent_node, symbols);
+  //auto ptr = make_unique<Scope>(parent_node, symbols);
+  //ptr->set_parent(parent_node, symbols);
+  //return ptr;
 }
 
 unique_ptr<Scope> Scope::create_child()  {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
-  return create(this);
+  return create(this, m_symbols);
 }
 
 Node::OpStatus Scope::table_add(const string&name, Node::ptr_U value)  {
@@ -79,20 +77,32 @@ Node::OpStatus Scope::table_add(UnsignedInteger atom_name, Node::ptr_U value) {
 void Scope::add(const string& name, Node::ptr_U value) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
 
-  auto idx_status = m_symbols->add_or_lookup(name);
+  auto symbol_index = m_symbols->add_or_lookup(name);
+  auto scope_size  = m_vector_array->_size();
 
-  auto index_sym = idx_status.second->_get_unsigned_integer();
-  if(index_sym > m_vector_array->_size()) {
-    m_vector_array->push_back(move(value));
+  //if(symbol_index > m_vector_array->_size()) {
+  if(symbol_index > scope_size){
+    m_vector_array->resize(scope_size + 1);
+    m_vector_array->set(symbol_index, move(value));
   } else {
-    m_vector_array->set(index_sym, move(value));
+    m_vector_array->set(symbol_index, move(value));
   }
 }
+
 Node::OpStatus Scope::lookup(const string&name) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
-  auto idx_status = m_symbols->lookup(name);
-  if(idx_status.first) {
-    auto vptr = (*m_vector_array)[idx_status.second->_get_unsigned_integer()];
+  
+  /*
+  if(!m_symbols->is_symbols()) {
+    cerr << clean_function_name() + ": m_symbols is not m_symbols\n";
+  }
+  cout << clean_function_name() + ": m_symbols: " << m_symbols->_to_str() << "\n";
+  */
+  auto symbol_index_status = m_symbols->lookup(name);
+
+  if(symbol_index_status.first) {
+    auto vptr = (*m_vector_array)[symbol_index_status.second];
+    cout << clean_function_name() + ": vptr: " + vptr.second._to_str() + "\n";
     return {true, Node::create(&vptr.second)}; //return {true, vptr.second.clone()};
   }
   return  {false, Node::create()};
@@ -114,6 +124,17 @@ Symbols* Scope::get_symbols() {
 
 }
 
+bool Scope::is_scope() const {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
+  if(cc_class_get() == Atom::scope) {
+    //cout << "is scope true\n";
+    return true;
+  } else {
+    //cout << "is scope false\n";
+    return false;
+
+  }
+}
 
 //Node::OpStatus Scope::atom_add(UnsignedInteger key, unique_ptr<Node> ) {}
 

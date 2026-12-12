@@ -12,7 +12,7 @@ objects =  node.o  node_str.o node_out.o node_clone.o scope_logger.o  \
 	lisp.o  lisp_keywords.o lisp_reader.o  lisp_lookups.o \
 	lisp_build_util.o  lisp_eval_math.o \
   prompt.o  interactive.o  commandline.o\
-	process_branch.o  frame.o scope.o environment.o  \
+	process_branch.o  process.o frame.o scope.o environment.o  \
 	symbols.o \
 	token.o lex.yy.o 
 

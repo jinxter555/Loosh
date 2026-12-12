@@ -18,12 +18,14 @@ namespace Loosh
 std::hash<string> Lang::hasher;
 
 
-Lang::Lang(Meta *r) : m_root(r), process_branch(r) {
-  //auto lang = Meta::create(m_root);
-  auto lang = m_root->create(m_root);
+Lang::Lang(Process *r) : m_root(r) {
+  auto lang = Meta::create(m_root);
+  //auto lang = m_root->create(m_root);
   m_lang = lang.get();
   m_root->atom_add(Atom::lang, move(lang));
 }
+
+Process* Lang::get_kernel() { return m_root; }
 
 void Lang::add_atoms(unique_ptr<Meta>atoms) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP)

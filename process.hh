@@ -1,0 +1,45 @@
+#pragma once
+
+#include "environment.hh"
+#include "symbols.hh"
+
+using namespace std;
+
+namespace Loosh 
+{
+
+  class Frame;
+  class Scope;
+
+
+class Process : public Environment {
+  friend class ProcessBranch;
+  Node* frame_vec;
+private:
+  void set_pid(UnsignedInteger pid);
+  void set_ppid(UnsignedInteger ppid);
+
+public:
+  Process();
+  static unique_ptr<Process> create(UnsignedInteger new_pid, UnsignedInteger ppid, Symbols* symbols);
+
+  UnsignedInteger _get_pid() ;
+  Node::OpStatus get_pid() ;
+
+  Frame* push_frame();
+  Frame* current_frame();
+  void  pop_frame();
+
+  Scope *push_scope();
+  Scope* current_scope();
+
+  void  pop_scope();
+
+  OpStatus lookup(const string&name) override ;
+  void  add(const string&name, ptr_U value) override ;
+  //OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) override;
+
+
+};
+
+}

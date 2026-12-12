@@ -13,7 +13,7 @@
 
 #include "defs.hh"
 #include "node.hh"
-#include "process_branch.hh"
+#include "process.hh"
 
 
 using namespace std;
@@ -32,19 +32,21 @@ class Lang  {
 private:
 protected:
   static std::hash<std::string> hasher;
-  Meta* m_root;
+  Process* m_root;
   Meta* m_lang;
   Meta* m_atoms;
-  ProcessBranch process_branch;
+  //ProcessBranch process_branch;
   //static unordered_map<UnsignedInteger , string> Atoms;
   //static IMap Atoms;
   //static  unique_ptr<Node> Atoms;
 public:
   //using OpStatus = pair<bool, unique_ptr<Node>>;
 
-  Lang(Meta *r) ;
+  Lang(Process *root) ;
   void add_atoms(unique_ptr<Meta>atoms);
   void print_atoms();
+
+  Process* get_kernel();
 
   UnsignedInteger str_to_atom(const string& input);
   string unqiue_name(const string& input);

@@ -18,7 +18,7 @@ namespace Loosh
 Lisp::Lisp(Tree*t, LispReader&r)
   : Lang(t->get_root()), reader(r) {
 
-  auto lisp = m_root->create();
+  auto lisp = m_root->Meta::create();
   m_lisp = lisp.get();
 
   //auto ops = lisp->create(Node::Type::Map);
@@ -52,7 +52,16 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
     return eval(process, cc_vec, 0);
   }
   case Node::Type::Identifier: {
-    cout << "Identifier: " <<  code << "\n";
+    auto identifier = code.value()->_to_str();
+    cout << clean_function_name() + " : " << " identifier: " << identifier << "\n";
+    auto scope = process.current_scope();
+//    if(!scope->is_scope()) { cerr << "scope is not scope\n"; }
+
+
+    if(scope)  {
+      cout << "socpe: Identifier: " <<  identifier << ": " << scope->lookup(identifier) << "\n";
+    }
+
     break;
   }
   default: {
@@ -80,17 +89,14 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
   case Node::Type::Identifier: 
   case Node::Type::Identifier_g:
   case Node::Type::Identifier_m: {
-    //cout << clean_function_name() +":" << "identifier" << "node head: " << node_head << "node head: mtype " << Node::_to_str( node_head.m_type) << "\n\n";
+    auto identifier = cc_vec[start]->value()->_to_str();
+    cout << clean_function_name() + " : " << " identifier: " << identifier << "\n";
     auto scope = process.current_scope();
     if(!scope ) {
       cerr  << clean_function_name() + "nullptr :scope status: " << scope->_to_str() << "\n";
       return {false, Node::create()};
     }
-    cout << clean_function_name() +":" << " scope:\n" << scope->_to_str() << "\n\n";
-    //cout << clean_function_name() +":" << " identifier" << "node head: " << node_head << ", : mtype " << Node::_to_str( node_head.m_type) << "\n\n";
     return {true, Node::create()};
-
-    //scope_status.second.lookup
 
 
   }
@@ -128,15 +134,26 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
     return result_status;
   }
   case Op::setq: {
-    //cout << "setq: " <<  op_node_status << "\n";
-    //auto scope = process.cur
+    //cout << "setq: cc_vec: " <<  Node::_to_str( cc_vec) << "\n";
+    
     auto scope= process.current_scope();
+    
     if(!scope) {
       cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
       return {false, Node::create()};
     }
-    cout << "setq: cc_vec" <<  Node::_to_str( cc_vec) << "\n";
-    scope->add(cc_vec[start]->_to_str(), move(cc_vec[start+1]) );
+    auto identifier = cc_vec[start]->value()->_to_str();
+    //cout << "setq identifier: " << identifier << "\n";
+    auto value = eval(process, *cc_vec[start+1]);
+    if(!value.first) {
+      cerr  << clean_function_name() + ": setq " + identifier + " value! " << scope->_to_str()<< "\n";
+      return {false, Node::create()};
+    }
+    //scope->add(cc_vec[start]->_to_str(), move(cc_vec[start+1]) );
+    //scope->add(cc_vec[start]->_to_str(), move(value.second));
+    scope->add(identifier, move(value.second));
+    cout << "scope after setq: scope---:\n" <<  scope->_to_str() << "\n---\n\n";
+
     return {true, Node::create()};
   }
   case Op::print: {

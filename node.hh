@@ -477,6 +477,8 @@ public:
   IMap&  atom_imap_get();
   bool _atom_has_key(const string&key);
 
+  Atom_t cc_class_get() const ;
+
   OpStatus array_push_back(ptr_U);
   OpStatus array_push_front(ptr_U);
   

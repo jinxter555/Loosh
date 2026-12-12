@@ -530,9 +530,11 @@ bool Meta::_data_has_key(const string&key) {
 
 string Meta::_to_str() const {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_TO_STR)
-  string result="";
+  MYLOGGER_MSG(trace_function, "m_type: " + Node::_to_str(m_type), SLOG_TO_STR)
+  //cout <<  clean_function_name() + ": "  + Node::_to_str() << "\n";
+  //string result="Meta::_to_str()";
   auto& cc_vec = get<Vector>(m_value);
-  return _to_str(cc_vec);
+  return "Meta::_to_str()\n" +  _to_str(cc_vec);
 
   /*
   result  += "Map:" + cc_vec[Index::StringMap]->_to_str() + "\n";
@@ -554,4 +556,12 @@ string Meta::_to_str(const Vector& cc_vec)  {
   return result;
 
 }
+
+Node::Atom_t Meta::cc_class_get()  const {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_TO_STR)
+  return m_cc_class->_get_atom();
+
+}
+
+
 }

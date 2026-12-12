@@ -15,9 +15,9 @@ public :
   Symbols* m_symbols;
   enum Index {Immute, Arg, Var, RetV, count};
 
-  Scope();                        // kernel scope
-  Scope(Symbols*);
-  static unique_ptr<Scope> create(ptr_R parent_node=nullptr) ;
+  //Scope();                        // kernel scope
+  Scope(ptr_R parent_node,  Symbols*);
+  static unique_ptr<Scope> create(ptr_R parent_node, Symbols *) ;
   unique_ptr<Scope> create_child() ;
 
   Node::OpStatus table_add(const string&name, Node::ptr_U) ;
@@ -36,6 +36,8 @@ public :
 //  OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) override;
 
   Symbols* get_symbols();
+  bool is_scope() const;
+
 /*
   OpStatus add_or_lookup(const string&name) override;
   OpStatus lookup(const string&name) override;

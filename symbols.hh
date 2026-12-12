@@ -12,13 +12,16 @@ namespace Loosh
 //class Symbols : public Meta {
 class Symbols : public Meta {
 public:
+  using LookupStatus = pair<bool, Lookup_t>;
   Symbols() ;  
 
   static unique_ptr<Symbols> create();
 
-  OpStatus add_or_lookup(const string&name);
-  OpStatus lookup(const string&name);
+  Lookup_t add_or_lookup(const string&name);
+  LookupStatus lookup(const string&name);
   Lookup_t add(const string&name);
+  string _to_str() const override;
+  bool is_symbols() const;
 
 };
 
