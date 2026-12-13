@@ -22,6 +22,7 @@ public:
   Lookup_t add(const string&name);
   string _to_str() const override;
   bool is_symbols() const;
+  UnsignedInteger _size() const { return m_vector_array->_size();}
 
 };
 

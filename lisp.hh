@@ -58,6 +58,7 @@ public:
   Node::OpStatus eval(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
   Node::OpStatus eval_lisp_op(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, Op op);
+  Node::OpStatus eval_identifier_head(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, string identifier);
 
    // eval individual items and return vec
   Node::OpStatus eval_each_element(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);

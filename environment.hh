@@ -13,7 +13,7 @@ public:
   enum class Type { Parent, Scope, Frame, Process, Program };
 
 
-  virtual OpStatus lookup(const string&name) = 0 ;
+  virtual OpStatusRef lookup(const string&name) = 0 ;
   virtual void  add(const string&name, ptr_U value) =0;
 //  virtual OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) = 0;
 /*

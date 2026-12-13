@@ -36,10 +36,10 @@ string Atom::atom_to_str(Node::UnsignedInteger key) {
 }
 
 string Atom::atom_to_str_imap(Node::UnsignedInteger key) {
-  auto atom_ref_status = atoms->atom_get(key);
-  if(!atom_ref_status.first)  return  to_string(key)+"i";
-  //return "" + atom_ref_status.second._to_str();
-  return ":" + atom_ref_status.second._to_str();
+  auto atom_status_ref = atoms->atom_get(key);
+  if(!atom_status_ref.first)  return  to_string(key)+"i";
+  //return "" + atom_status_ref.second._to_str();
+  return ":" + atom_status_ref.second._to_str();
 }
 
 string Atom::unqiue_name(const string& input) {

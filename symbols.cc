@@ -61,6 +61,8 @@ Node::Lookup_t Symbols::add_or_lookup(const string&name) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
   AUTO_TRACE();
 
+  cout << clean_function_name()+ " : " +  _to_str() << "\n";
+  cout << " symbols::_size() " <<  _size() << "\n";
   if(m_string_map->_has_key(name)) {
     auto symbol_index = (*m_string_map)[name].second._get_unsigned_integer();
     return symbol_index;

@@ -30,12 +30,15 @@ Scope::Scope(ptr_R parent_node, Symbols* symbols) : Environment(), m_symbols(sym
   atom_add(Atom::immute, move(immute));
   atom_add(Atom::table, move(table));
 
+  cout << clean_function_name() + ": symbols.size() " << symbols->m_vector_array->_size() << "\n";
+    m_vector_array->resize(symbols->m_vector_array->_size());
+  /*
   if(symbols->_size() > LOOSH_SYMBOLS_RESERVE_COUNT) {
     m_vector_array->resize(symbols->_size());
   }else {
     m_vector_array->resize(LOOSH_SYMBOLS_RESERVE_COUNT);
   }
-
+*/
 
   m_symbols = symbols;
   //m_vector_array[0] = Node::create(symbols);
@@ -81,7 +84,7 @@ void Scope::add(const string& name, Node::ptr_U value) {
   auto scope_size  = m_vector_array->_size();
 
   //if(symbol_index > m_vector_array->_size()) {
-  if(symbol_index > scope_size){
+  if(symbol_index >= scope_size){
     m_vector_array->resize(scope_size + 1);
     m_vector_array->set(symbol_index, move(value));
   } else {
@@ -89,7 +92,7 @@ void Scope::add(const string& name, Node::ptr_U value) {
   }
 }
 
-Node::OpStatus Scope::lookup(const string&name) {
+Node::OpStatusRef Scope::lookup(const string&name) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
   
   /*
@@ -102,10 +105,11 @@ Node::OpStatus Scope::lookup(const string&name) {
 
   if(symbol_index_status.first) {
     auto vptr = (*m_vector_array)[symbol_index_status.second];
-    cout << clean_function_name() + ": vptr: " + vptr.second._to_str() + "\n";
-    return {true, Node::create(&vptr.second)}; //return {true, vptr.second.clone()};
+   // cout << clean_function_name() + ": vptr: " + vptr.second._to_str() + "\n";
+    return vptr;
+    //return {true, Node::create(&vptr.second)}; //return {true, vptr.second.clone()};
   }
-  return  {false, Node::create()};
+  return  {false, node_null};
 
 }
 
@@ -114,13 +118,13 @@ Node::OpStatus Scope::lookup(const string&name) {
 Symbols* Scope::get_symbols() {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
 
-  auto symbols_ref_status = (*m_vector_array)[0];
-  if(!symbols_ref_status.first) {
+  auto symbols_status_ref = (*m_vector_array)[0];
+  if(!symbols_status_ref.first) {
     throw runtime_error("scope symbols");
   }
-  //auto symbols = dynamic_cast<Symbols*>(symbols_ref_status.second._get_ptr_r());
+  //auto symbols = dynamic_cast<Symbols*>(symbols_status_ref.second._get_ptr_r());
   //return symbols;
-  return dynamic_cast<Symbols*>(symbols_ref_status.second._get_ptr_r());
+  return dynamic_cast<Symbols*>(symbols_status_ref.second._get_ptr_r());
 
 }
 

@@ -169,11 +169,11 @@ vector<std::string> Interactive::get_ui_commands() {
 }
 
 vector<string> Interactive::get_map_var_children(const string& map_var) {
-  auto m_ref_status = it_ptr->lisp_lang.symbol_lookup(*proc_shell, map_var);
-  if(!m_ref_status.first) return {};
+  auto m_status_ref = it_ptr->lisp_lang.symbol_lookup(*proc_shell, map_var);
+  if(!m_status_ref.first) return {};
   vector<string> children;
 
-  auto keys = m_ref_status.second.get_map_keys();
+  auto keys = m_status_ref.second.get_map_keys();
   for(auto k : keys) {
     children.push_back( map_var+ "." + k);
 

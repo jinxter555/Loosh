@@ -71,7 +71,7 @@ Scope* Frame::front_scope() {
   //return array_front(); 
 }
 
-Node::OpStatus Frame::lookup(const string&name) {
+Node::OpStatusRef Frame::lookup(const string&name) {
 
 }
 

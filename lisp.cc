@@ -55,12 +55,15 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
     auto identifier = code.value()->_to_str();
     cout << clean_function_name() + " : " << " identifier: " << identifier << "\n";
     auto scope = process.current_scope();
-//    if(!scope->is_scope()) { cerr << "scope is not scope\n"; }
-
-
-    if(scope)  {
-      cout << "socpe: Identifier: " <<  identifier << ": " << scope->lookup(identifier) << "\n";
+    auto value_status_ref = scope->lookup(identifier);
+    if(value_status_ref.first) {
+      cout << " value: " << value_status_ref.second._to_str() << "\n";
+      return {true, value_status_ref.second.clone()};
+    } else {
+      cout << " identifier: " << identifier << " not found!\n";
     }
+    //    if(!scope->is_scope()) { cerr << "scope is not scope\n"; }
+    //if(scope)  { cout << "socpe: Identifier: " <<  identifier << ": " << scope->lookup(identifier) << "\n"; }
 
     break;
   }
@@ -82,21 +85,15 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
 
   switch (node_head.m_type) {
   case Node::Type::Op: {
-    //cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
-
+    cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
     return Lisp::eval_lisp_op(process, cc_vec, start+1, node_head._get_op());
   }
-  case Node::Type::Identifier: 
+
+  case Node::Type::Identifier:  // function call (identifier 1 2 3)
   case Node::Type::Identifier_g:
   case Node::Type::Identifier_m: {
     auto identifier = cc_vec[start]->value()->_to_str();
-    cout << clean_function_name() + " : " << " identifier: " << identifier << "\n";
-    auto scope = process.current_scope();
-    if(!scope ) {
-      cerr  << clean_function_name() + "nullptr :scope status: " << scope->_to_str() << "\n";
-      return {false, Node::create()};
-    }
-    return {true, Node::create()};
+    return eval_identifier_head(process, cc_vec, start+1, identifier);
 
 
   }
@@ -105,6 +102,22 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
     cout << clean_function_name() +": " << " node_head: " << node_head._to_str() << "\n";
     return Lisp::eval_each_element(process, cc_vec, start);
   }}
+
+}
+
+Node::OpStatus Lisp::eval_identifier_head(Process& process, Node::Vector& cc_vec, UnsignedInteger start, string identifier) {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+
+  auto scope = process.current_scope();
+  auto value_status_ref = scope->lookup(identifier);
+
+  if(!value_status_ref.first) {
+    cerr << " identifier: " << identifier << " not found!\n";
+    return {false, Node::create()};
+  }
+
+  cout << " value: " << value_status_ref.second._to_str() << "\n";
+  return {true, value_status_ref.second.clone()};
 
 }
 

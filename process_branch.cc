@@ -71,16 +71,16 @@ unique_ptr<Process> ProcessBranch::create_kernel(Symbols *symbols) {
 Node::OpStatusRef ProcessBranch::frame_current(Node&process)  {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
 
-  auto frames_ref_status = process[Index::Frame];
-  //cout << "frame_current(): frames_ref_status " << frames_ref_status << "\n";
+  auto frames_status_ref = process[Index::Frame];
+  //cout << "frame_current(): frames_status_ref " << frames_status_ref << "\n";
 
-  if(!frames_ref_status.first) {
+  if(!frames_status_ref.first) {
     cerr << "frames[] doesn't exist!\n";
-    return frames_ref_status;
+    return frames_status_ref;
   }
-  auto s = frames_ref_status.second.size();
+  auto s = frames_status_ref.second.size();
 
-  auto frame_ref_back_status = frames_ref_status.second.back();
+  auto frame_ref_back_status = frames_status_ref.second.back();
   if(!frame_ref_back_status.first) {
     cerr << "frames back() doesn't exist!\n";
   }

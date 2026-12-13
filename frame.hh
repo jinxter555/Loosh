@@ -26,7 +26,7 @@ public :
   Scope* current_scope();
   Scope* front_scope();
 
-  OpStatus lookup(const string&name) override ;
+  OpStatusRef lookup(const string&name) override ;
   void  add(const string&name, ptr_U value) override ;
 //  OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) override;
 };

@@ -46,20 +46,11 @@ Node::OpStatus Lisp::run_program(int argc, char *argv[]) {
     }
     //cout << "token size after parse: " << tokens.size() << "\n";
     cout << "tree: " <<  tree->_to_str() << "\n\n";
-    eval(*kernel, *tree);
-
-    /*
-    std::stringstream stream(input_str);
-    Loosh::Reader::Inline::Lexer lexer(&stream);
-        
-    for(auto raw_token = lexer.lex(); raw_token->type() != Token::Type::done; raw_token = lexer.lex()) {
-      cout << "raw token: " <<  raw_token->_to_str() << "\n";
-    }
-    */
+    cout << "evaled: " << eval(*kernel, *tree).second->_to_str() << "\n";
 
 
 
-    cout << input_str <<endl;
+    //cout << input_str <<endl;
   }
   
   cout << "run program!\n";
