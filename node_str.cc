@@ -129,12 +129,11 @@ string Node::_to_str() const {
       auto& set = get<Set>(m_value);
       return _to_str(set);}
 
-
   case Type::Raw: {
-    //cout << "\nraw to_str()\n";
     auto ptr_r = get<ptr_R>(m_value);
     if(ptr_r==nullptr) return "nullptr";
     return "--*ptr_r["  +  addressToHexString( ptr_r ) + "]--";
+    //return ptr_r->_to_str() ;
   }
   case Type::Unique: {
     //cout << "uniqur_ptr to_str()";
@@ -167,6 +166,10 @@ string Node::_to_str() const {
     //return "op: "  + Lisp::_to_str(v);
     return  Lisp::_to_str(v);
 
+  }
+  case Type::Error: {
+    auto  v  = get<Error>(m_value);
+    return v.message_;
   }
 
   default: return "Unknown Node()"; }

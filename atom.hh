@@ -17,6 +17,7 @@ public:
       lang, lisp, atom, op, noop,
       pid, ppid, parent, name,
       line, col, value, type,
+      single, multi, file,
       arg, immute, var, retv, table, lookup, symbols
 
   ;

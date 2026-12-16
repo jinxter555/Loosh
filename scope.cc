@@ -30,8 +30,11 @@ Scope::Scope(ptr_R parent_node, Symbols* symbols) : Environment(), m_symbols(sym
   atom_add(Atom::immute, move(immute));
   atom_add(Atom::table, move(table));
 
-  cout << clean_function_name() + ": symbols.size() " << symbols->m_vector_array->_size() << "\n";
-    m_vector_array->resize(symbols->m_vector_array->_size());
+  //cout << clean_function_name() + ": symbols.size() " << symbols->m_vector_array->_size() << "\n";
+  //m_vector_array->resize(symbols->m_vector_array->_size());
+
+  cout << clean_function_name() + ": symbols.size() " << symbols->_size() << "\n";
+  m_vector_array->resize(symbols->_size());
   /*
   if(symbols->_size() > LOOSH_SYMBOLS_RESERVE_COUNT) {
     m_vector_array->resize(symbols->_size());

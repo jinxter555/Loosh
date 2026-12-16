@@ -76,6 +76,10 @@ public:
   Node::OpStatus parse_build(Node& tokens) ;
 
 
+  Node::OpStatus load_source(const string&file) const;
+  
+
+
 
     // 
   Node::OpStatus build_parsed_list(Node& node);

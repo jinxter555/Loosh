@@ -183,6 +183,9 @@ public:
   //clone_ptr_r() ;
 
 
+  virtual void print() ;
+  void print(int depth_max, int depth_current);
+
 
   virtual string _to_str() const ;
 
@@ -335,8 +338,8 @@ template <typename T> T& get_value() {
   OpStatus reserve(UnsignedInteger);
 
 
-  UnsignedInteger _size() const ;
-  OpStatus size() const ;
+  virtual UnsignedInteger _size() const ;
+  virtual OpStatus size() const ;
   //
   OpStatus is_in_range(const Integer index); // if integer is in range of a sequence, vector, list or deque
   OpStatus has_key(const string&key);

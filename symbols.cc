@@ -89,4 +89,6 @@ bool Symbols::is_symbols() const {
   }
 }
 
+Node::UnsignedInteger Symbols::_size() const { return m_vector_array->_size();}
+
 }

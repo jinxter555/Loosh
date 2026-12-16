@@ -1001,8 +1001,12 @@ bool Node::is_lockable() {
 }
 
 
-} 
+void Node::print() {
+  //auto const &node = get_node(); auto str = node._to_str();
+  cout << get_node()._to_str();
+}
 
+}
 /*
 bool Node::traverse_and_execute(const vector<string>&path, LockMode mode, Fun &operation) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);

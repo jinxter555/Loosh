@@ -53,19 +53,26 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
   }
   case Node::Type::Identifier: {
     auto identifier = code.value()->_to_str();
-    cout << clean_function_name() + " : " << " identifier: " << identifier << "\n";
+    //cout << clean_function_name() + " : " << " identifier: " << identifier << "\n";
     auto scope = process.current_scope();
     auto value_status_ref = scope->lookup(identifier);
     if(value_status_ref.first) {
-      cout << " value: " << value_status_ref.second._to_str() << "\n";
-      return {true, value_status_ref.second.clone()};
+
+      //cout << " value: " << value_status_ref.second._to_str() << "\n";
+
     } else {
-      cout << " identifier: " << identifier << " not found!\n";
+      auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
+      cerr  << msg << "\n";
+      return {false, Node::create_error(Node::Error::Type::SymbolNotFound, msg)};
     }
     //    if(!scope->is_scope()) { cerr << "scope is not scope\n"; }
     //if(scope)  { cout << "socpe: Identifier: " <<  identifier << ": " << scope->lookup(identifier) << "\n"; }
 
     break;
+  }
+  case Node::Type::Raw: {
+    cout << "eval raw!\n";
+    return {true, Node::create(code._to_str())};
   }
   default: {
     //cout << clean_function_name() + "default: " << code <<  "mtype: " << Node::_to_str(code.m_type) + "\n";
@@ -85,7 +92,7 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
 
   switch (node_head.m_type) {
   case Node::Type::Op: {
-    cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
+    //cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
     return Lisp::eval_lisp_op(process, cc_vec, start+1, node_head._get_op());
   }
 
@@ -112,8 +119,9 @@ Node::OpStatus Lisp::eval_identifier_head(Process& process, Node::Vector& cc_vec
   auto value_status_ref = scope->lookup(identifier);
 
   if(!value_status_ref.first) {
-    cerr << " identifier: " << identifier << " not found!\n";
-    return {false, Node::create()};
+    auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
   }
 
   cout << " value: " << value_status_ref.second._to_str() << "\n";
@@ -128,6 +136,12 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
   //switch(op_node_status.second->_get_op()) {
 
   switch(op) {
+  case Op::kernel:  
+  case Op::root: { 
+    cout <<"op::root!\n";
+    return {true, Node::create(m_root)}; 
+  }
+
   case Op::add: {
     //cout << "op status add: " <<  op_node_status << "\n";
     auto result_status = add(process, cc_vec, start) ;
@@ -170,10 +184,14 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
     return {true, Node::create()};
   }
   case Op::print: {
-    //cout << "op status add: " <<  op_node_status << "\n";
     auto result_status = eval_each_element(process, cc_vec, start) ;
-    cout << result_status << "\n";
-    return {true, Node::create(Atom::ok)};
+    if(!result_status.first) return {true, Node::create(Atom::ok, Node::Type::Atom)};
+
+    for(const auto &v : result_status.second->_get_vector_ref() ) {
+      v->print(); //cout << v->get_node()._to_str() ;
+    }
+
+    return {true, Node::create(Atom::ok, Node::Type::Atom)};
   }
   default:{
     cout << "unknown lisp op: " <<  Lisp::_to_str(op) << "\n";
