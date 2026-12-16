@@ -59,6 +59,7 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
     if(value_status_ref.first) {
 
       //cout << " value: " << value_status_ref.second._to_str() << "\n";
+      return {true, value_status_ref.second.clone()};
 
     } else {
       auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
@@ -124,7 +125,7 @@ Node::OpStatus Lisp::eval_identifier_head(Process& process, Node::Vector& cc_vec
     return {false, Node::create(Node::Type::Null)};
   }
 
-  cout << " value: " << value_status_ref.second._to_str() << "\n";
+  cout << clean_function_name()+ ":  value: " << value_status_ref.second._to_str() << "\n";
   return {true, value_status_ref.second.clone()};
 
 }
@@ -179,7 +180,7 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
     //scope->add(cc_vec[start]->_to_str(), move(cc_vec[start+1]) );
     //scope->add(cc_vec[start]->_to_str(), move(value.second));
     scope->add(identifier, move(value.second));
-    cout << "scope after setq: scope---:\n" <<  scope->_to_str() << "\n---\n\n";
+    //cout << "scope after setq: scope---:\n" <<  scope->_to_str() << "\n---\n\n";
 
     return {true, Node::create()};
   }
@@ -187,6 +188,7 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
     auto result_status = eval_each_element(process, cc_vec, start) ;
     if(!result_status.first) return {true, Node::create(Atom::ok, Node::Type::Atom)};
 
+    cout << "print: " << result_status << "\n";
     for(const auto &v : result_status.second->_get_vector_ref() ) {
       v->print(); //cout << v->get_node()._to_str() ;
     }
@@ -212,11 +214,14 @@ Node::OpStatus Lisp::eval_each_element(Process& process, Node::Vector& cc_vec, U
   for(UnsignedInteger i=start; i< s; i++) {
     auto result_status  = eval(process, *cc_vec[i]);
     if(!result_status.first) {
-      cerr << clean_function_name() +  ": eval error  " << result_status << "\n";
+//      cerr << clean_function_name() +  ": eval error  " << result_status << "\n";
       return {false, Node::create()};
     }
+ //   cout << clean_function_name() + ": result_status " << result_status <<"\n";
     result_vec.push_back(move(result_status.second));
   }
+  cout << clean_function_name() + ": " + Node::_to_str( result_vec) <<"\n";
+
   return {true, Node::create(move(result_vec))};
 }
 
