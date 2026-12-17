@@ -58,6 +58,19 @@ void Lisp::set_op_str() {
   m_ops->set("head", Op::head);
   m_ops->set("body", Op::body);
   m_ops->set("tail", Op::tail);
+
+  m_ops->set("push_front", Op::push_front);
+  m_ops->set("push_back", Op::push_back);
+
+  m_ops->set("pop_front", Op::pop_front);
+  m_ops->set("pop_back", Op::pop_back);
+
+  m_ops->set("first", Op::first);
+  m_ops->set("last", Op::last);
+  m_ops->set("rest", Op::rest);
+
+
+
   m_ops->set("add", Op::add);
   m_ops->set("sub", Op::sub); 
   m_ops->set("mul", Op::mul);
@@ -206,6 +219,15 @@ string Lisp::_to_str(Lisp::Op op) {
     case Lisp::Op::head: return "head";
     case Lisp::Op::body: return "body";
     case Lisp::Op::tail: return "tail";
+
+    case Lisp::Op::push_front: return "push_front";
+    case Lisp::Op::push_back: return "push_back";
+    case Lisp::Op::pop_front: return "pop_front";
+    case Lisp::Op::pop_back: return "pop_back";
+    case Lisp::Op::first: return "first";
+    case Lisp::Op::rest: return "rest";
+    case Lisp::Op::last: return "last";
+
 
     case Lisp::Op::add: return "add";
     case Lisp::Op::sub: return "sub";
