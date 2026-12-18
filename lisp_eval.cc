@@ -146,7 +146,9 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
   }
   case Op::setq: {
     //cout << "setq: cc_vec: " <<  Node::_to_str( cc_vec) << "\n";
+    return setq(process, cc_vec, start );
     
+    /*
     auto scope= process.current_scope();
     
     if(!scope) {
@@ -166,7 +168,37 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
     //cout << "scope after setq: scope---:\n" <<  scope->_to_str() << "\n---\n\n";
 
     return {true, Node::create()};
+*/
+
   }
+  case Op::push_back: {
+    return push_back(process, cc_vec, start );
+    /*
+    auto scope= process.current_scope();
+    
+    if(!scope) {
+      cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
+      return {false, Node::create()};
+    }
+    auto identifier = cc_vec[start]->value()->_to_str();
+    auto value = eval(process, *cc_vec[start+1]);
+    if(!value.first) {
+      cerr  << clean_function_name() + ": setq " + identifier + " value! " << scope->_to_str()<< "\n";
+      return {false, Node::create()};
+    }
+    auto identifer_status_ref = scope->lookup(identifier);
+    if(!identifer_status_ref.first) {
+      auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
+      cerr << msg << "\n";
+      return {false, Node::create(Node::Type::Null)};
+    }
+    identifer_status_ref.second.push_back(move(value.second));
+    return {true, Node::create(Atom::ok, Node::Type::Atom)};
+    */
+
+  }
+
+
   case Op::print: {
     auto result_status = eval_each_element(process, cc_vec, start) ;
     if(!result_status.first) return {true, Node::create(Atom::ok, Node::Type::Atom)};

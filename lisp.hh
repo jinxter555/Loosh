@@ -63,9 +63,19 @@ public:
    // eval individual items and return vec
   Node::OpStatus eval_each_element(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
+  Node::OpStatus setq(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+
+  Node::OpStatus push_back(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus pop_back(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+
+  Node::OpStatus push_front(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus pop_front(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+
 
   Node::OpStatus add(Process& process, const  Vector& vector, UnsignedInteger start) ;
   Node::OpStatus mul(Process& process, const  Vector& vector, UnsignedInteger start) ;
+
+
 
   //-- utilies to communicate with out side. aka interactive 
   Node::OpStatus run_program(int argc, char *argv[]) override; // create module structure 
