@@ -11,13 +11,16 @@
 #include "scope.hh"
 
 
+using namespace std;
 namespace Loosh 
 {
 
 
 Node::OpStatus Lisp::eval(Process& process, Node& code) {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+  MYLOGGER_MSG(trace_function, "code: " + code._to_str() + ", m_type: " + Node::_to_str(code.m_type), SLOG_FUNC_EVAL)
 
+  // std::cout << "calling: " << clean_function_name() << "\n";
 
   switch(code.m_type) {
   case Node::Type::Token: {
@@ -32,16 +35,17 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
     return  ret_status;}
   case Node::Type::Vector: {
     auto &cc_vec = code._get_vector_ref();
+    MYLOGGER_MSG(trace_function, "cc_vec: " + Node::_to_str(cc_vec), SLOG_FUNC_EVAL)
     return eval(process, cc_vec, 0);
   }
   case Node::Type::Identifier: {
     auto identifier = code.value()->_to_str();
-    //cout << clean_function_name() + " : " << " identifier: " << identifier << "\n";
+    cout << clean_function_name() + " : " << " identifier: " << identifier << "\n";
     auto scope = process.current_scope();
     auto value_status_ref = scope->lookup(identifier);
     if(value_status_ref.first) {
 
-      //cout << " value: " << value_status_ref.second._to_str() << "\n";
+      cout << " value: " << value_status_ref.second._to_str() << "\n";
       return {true, value_status_ref.second.clone()};
 
     } else {
@@ -49,10 +53,6 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
       cerr  << msg << "\n";
       return {false, Node::create_error(Node::Error::Type::SymbolNotFound, msg)};
     }
-    //    if(!scope->is_scope()) { cerr << "scope is not scope\n"; }
-    //if(scope)  { cout << "socpe: Identifier: " <<  identifier << ": " << scope->lookup(identifier) << "\n"; }
-
-    break;
   }
   case Node::Type::Raw: {
     cout << "eval raw!\n";
@@ -66,7 +66,12 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
 }
 
 Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedInteger start){
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+   MYLOGGER_MSG(trace_function, "cc_vec: " + Node::_to_str(cc_vec), SLOG_FUNC_EVAL)
+   MYLOGGER_MSG(trace_function, "start: " + to_string(start), SLOG_FUNC_EVAL)
+
+  // std::cout << "calling: " << clean_function_name() << "\n";
+
   if(cc_vec.size() == 0) return {true, Node::create()};
 
   ////auto &node_head = cc_vec[start]->get_node();
@@ -76,28 +81,55 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
 
   switch (node_head.m_type) {
   case Node::Type::Op: {
-    //cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
+    cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
     return Lisp::eval_lisp_op(process, cc_vec, start+1, node_head._get_op());
   }
 
   case Node::Type::Identifier:  // function call (identifier 1 2 3)
   case Node::Type::Identifier_g:
   case Node::Type::Identifier_m: {
+    cout <<  clean_function_name() + ":Node::Type::Vector:Identifier :head:" 
+      << node_head<< "\ncc_vec:" <<   Node::_to_str(cc_vec) << "\n";
     auto identifier = cc_vec[start]->value()->_to_str();
     return eval_identifier_head(process, cc_vec, start+1, identifier);
 
 
   }
+  case Node::Type::Vector: { 
+    //cout <<  clean_function_name() + "Type::Vector:" << Node::_to_str(cc_vec) << "\n";
+    //cout <<  ":head:" << node_head<< "\n";
+
+    auto rest_vec_status = eval_each_element(process, cc_vec, start+1, 1 );
+    if(!rest_vec_status.first) {
+      auto msg = clean_function_name() + ": eval_each_element(...): returned error!\n";
+      return {false, Node::create(Node::Type::Null)};
+    }
+    rest_vec_status.second->set(0, move(op_node_status.second));
+    MYLOGGER_MSG(trace_function, "rest_vec: " + rest_vec_status.second->_to_str(), SLOG_FUNC_EVAL)
+    return rest_vec_status;
+
+    //cout <<  ":rest_vec_status:" << rest_vec_status << "\n";
+    //auto &head_vec = node_head._get_vector_ref();
+    //head_vec.insert(head_vec.end(), rest_vec.begin() , rest_vec.end() );
+    //return op_node_status;
+
+    //return eval(process, node_head._get_vector_ref(), 0  ); 
+  }
+
   
   default:{
-    cout << clean_function_name() +": " << " node_head: " << node_head._to_str() << "\n";
+    cout << clean_function_name() +": default: " << " node_head: " << node_head._to_str() << "\n";
     return Lisp::eval_each_element(process, cc_vec, start);
   }}
 
 }
 
 Node::OpStatus Lisp::eval_identifier_head(Process& process, Node::Vector& cc_vec, UnsignedInteger start, string identifier) {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+   MYLOGGER_MSG(trace_function, "cc_vec: " + Node::_to_str(cc_vec), SLOG_FUNC_EVAL)
+   MYLOGGER_MSG(trace_function, "start: " + to_string(start), SLOG_FUNC_EVAL)
+
+  // std::cout << "calling: " << clean_function_name() << "\n";
 
   auto scope = process.current_scope();
   auto value_status_ref = scope->lookup(identifier);
@@ -114,7 +146,12 @@ Node::OpStatus Lisp::eval_identifier_head(Process& process, Node::Vector& cc_vec
 }
 
 Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, UnsignedInteger start, Node::Op op){
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+   MYLOGGER_MSG(trace_function, "cc_vec: " + Node::_to_str(cc_vec), SLOG_FUNC_EVAL)
+   MYLOGGER_MSG(trace_function, "start: " + to_string(start), SLOG_FUNC_EVAL)
+
+  // std::cout << "calling: " << clean_function_name() << "\n";
+
   if(cc_vec.size() == 0) return {true, Node::create()};
 
   //switch(op_node_status.second->_get_op()) {
@@ -144,59 +181,11 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
     //cout << "mul result status : " <<  result_status << "\n";
     return result_status;
   }
-  case Op::setq: {
-    //cout << "setq: cc_vec: " <<  Node::_to_str( cc_vec) << "\n";
-    return setq(process, cc_vec, start );
-    
-    /*
-    auto scope= process.current_scope();
-    
-    if(!scope) {
-      cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
-      return {false, Node::create()};
-    }
-    auto identifier = cc_vec[start]->value()->_to_str();
-    //cout << "setq identifier: " << identifier << "\n";
-    auto value = eval(process, *cc_vec[start+1]);
-    if(!value.first) {
-      cerr  << clean_function_name() + ": setq " + identifier + " value! " << scope->_to_str()<< "\n";
-      return {false, Node::create()};
-    }
-    //scope->add(cc_vec[start]->_to_str(), move(cc_vec[start+1]) );
-    //scope->add(cc_vec[start]->_to_str(), move(value.second));
-    scope->add(identifier, move(value.second));
-    //cout << "scope after setq: scope---:\n" <<  scope->_to_str() << "\n---\n\n";
-
-    return {true, Node::create()};
-*/
-
-  }
-  case Op::push_back: {
-    return push_back(process, cc_vec, start );
-    /*
-    auto scope= process.current_scope();
-    
-    if(!scope) {
-      cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
-      return {false, Node::create()};
-    }
-    auto identifier = cc_vec[start]->value()->_to_str();
-    auto value = eval(process, *cc_vec[start+1]);
-    if(!value.first) {
-      cerr  << clean_function_name() + ": setq " + identifier + " value! " << scope->_to_str()<< "\n";
-      return {false, Node::create()};
-    }
-    auto identifer_status_ref = scope->lookup(identifier);
-    if(!identifer_status_ref.first) {
-      auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
-      cerr << msg << "\n";
-      return {false, Node::create(Node::Type::Null)};
-    }
-    identifer_status_ref.second.push_back(move(value.second));
-    return {true, Node::create(Atom::ok, Node::Type::Atom)};
-    */
-
-  }
+  case Op::setq: { return setq(process, cc_vec, start ); }
+  case Op::push_back: { return push_back(process, cc_vec, start ); }
+  case Op::pop_back: { return pop_back(process, cc_vec, start ); }
+  case Op::vector: { return eval_each_element(process, cc_vec, start); }
+  case Op::eval: { return eval_eval(process, cc_vec, start); }
 
 
   case Op::print: {
@@ -219,12 +208,35 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
   return {true, Node::create(true)};
 }
 
+Node::OpStatus Lisp::eval_eval(Process& process, Node::Vector& cc_vec, UnsignedInteger start){
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+  MYLOGGER_MSG(trace_function, "cc_vec: " + Node::_to_str(cc_vec), SLOG_FUNC_EVAL)
+  MYLOGGER_MSG(trace_function, "start: " + to_string(start), SLOG_FUNC_EVAL)
 
-Node::OpStatus Lisp::eval_each_element(Process& process, Node::Vector& cc_vec, UnsignedInteger start){
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
 
-  Vector result_vec;
+  auto rest_vec_status = eval_each_element(process, cc_vec, start);
+
+  if(!rest_vec_status.first) {
+    auto msg = clean_function_name() + ": eval_each_element(...): returned error!\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+  //cout << clean_function_name() +  ": rest_vec_status " << rest_vec_status << "\n";
+
+  return eval(process, rest_vec_status.second->_get_vector_ref(), 0); 
+
+
+}
+
+Node::OpStatus Lisp::eval_each_element(Process& process, Node::Vector& cc_vec, UnsignedInteger start, UnsignedInteger prepend_count){
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+  MYLOGGER_MSG(trace_function, "cc_vec: " + Node::_to_str(cc_vec), SLOG_FUNC_EVAL)
+  MYLOGGER_MSG(trace_function, "start: " + to_string(start), SLOG_FUNC_EVAL)
+
+  // std::cout << "calling: " << clean_function_name() << "\n";
+
+  Vector result_vec; result_vec.resize(prepend_count);
   UnsignedInteger s=cc_vec.size();
+  if(start>s) return {true, Node::create(move(result_vec))};
 
   for(UnsignedInteger i=start; i< s; i++) {
     auto result_status  = eval(process, *cc_vec[i]);
@@ -235,7 +247,7 @@ Node::OpStatus Lisp::eval_each_element(Process& process, Node::Vector& cc_vec, U
  //   cout << clean_function_name() + ": result_status " << result_status <<"\n";
     result_vec.push_back(move(result_status.second));
   }
-  cout << clean_function_name() + ": " + Node::_to_str( result_vec) <<"\n";
+  //cout << clean_function_name() + ": " + Node::_to_str( result_vec) <<"\n";
 
   return {true, Node::create(move(result_vec))};
 }

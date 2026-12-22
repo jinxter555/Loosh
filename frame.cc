@@ -70,6 +70,7 @@ Scope* Frame::current_scope() {
 Scope* Frame::front_scope() { 
   //return array_front(); 
 }
+Node::OpStatusRef Frame::lookup(ptr_R sym) {}
 
 Node::OpStatusRef Frame::lookup(const string&name) {
 

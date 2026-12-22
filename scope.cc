@@ -95,6 +95,8 @@ void Scope::add(const string& name, Node::ptr_U value) {
   }
 }
 
+Node::OpStatusRef Scope::lookup(ptr_R sym) {}
+
 Node::OpStatusRef Scope::lookup(const string&name) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
   

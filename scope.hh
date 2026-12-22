@@ -33,6 +33,7 @@ public :
   // set to allow vars
   void  add(const string&name, ptr_U value) override; // to allow mutable
   Node::OpStatusRef lookup(const string&name) override; 
+  OpStatusRef lookup(ptr_R) override;
 //  OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) override;
 
   Symbols* get_symbols();

@@ -111,6 +111,8 @@ Scope* Process::current_scope() {
 Node::OpStatusRef Process::lookup(const string&name) {
 
  }
+Node::OpStatusRef Process::lookup(ptr_R sym) {}
+
  void  Process::add(const string&name, ptr_U value) { }
 //Node::OpStatus Process::atom_add(UnsignedInteger key, unique_ptr<Node> ) {}
 

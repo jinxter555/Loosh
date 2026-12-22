@@ -15,7 +15,7 @@ namespace Loosh
 {
 
 Node::OpStatus Lisp::setq(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
     //cout << "setq: cc_vec: " <<  Node::_to_str( cc_vec) << "\n";
     
     auto scope= process.current_scope();
@@ -43,33 +43,69 @@ Node::OpStatus Lisp::setq(Process& process, Node::Vector& cc_vec, UnsignedIntege
 
 
 Node::OpStatus Lisp::push_back(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
 
-    auto scope= process.current_scope();
-    
-    if(!scope) {
-      cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
-      return {false, Node::create()};
-    }
-    auto value = eval(process, *cc_vec[start+1]);
-    if(!value.first) {
-      cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
-      return {false, Node::create()};
-    }
+  auto scope= process.current_scope();
+  
+  if(!scope) {
+    cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+  auto value = eval(process, *cc_vec[start+1]);
+  if(!value.first) {
+    cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
 
-    auto identifier = cc_vec[start]->value()->_to_str();
-    auto identifer_status_ref = scope->lookup(identifier);
-    if(!identifer_status_ref.first) {
-      auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
-      cerr << msg << "\n";
-      return {false, Node::create(Node::Type::Null)};
-    }
 
-    identifer_status_ref.second.push_back(move(value.second));
-    return {true, Node::create(Atom::ok, Node::Type::Atom)};
+  // add value() if it's lookup_t before string
+  auto identifier = cc_vec[start]->value()->_to_str();
+  auto identifer_status_ref = scope->lookup(identifier);
+  if(!identifer_status_ref.first) {
+    auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+
+  identifer_status_ref.second.push_back(move(value.second));
+  return {true, Node::create(Atom::ok, Node::Type::Atom)};
 
 }
 
+
+Node::OpStatus Lisp::pop_back(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+
+  auto scope= process.current_scope();
+  
+  if(!scope) {
+    cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+  
+
+  auto identifier = cc_vec[start]->value()->_to_str();
+  
+  auto identifer_status_ref = scope->lookup(identifier);
+  if(!identifer_status_ref.first) {
+    auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+
+  auto value = identifer_status_ref.second.pop_back();
+  if(!value.first) {
+    cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
+    return {true, Node::create(Atom::error, Node::Type::Atom)};
+  }
+  return value;
+}
+
+
+Node::OpStatus Lisp::push_front(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
+}
+Node::OpStatus Lisp::pop_front(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
+}
 
 
 }

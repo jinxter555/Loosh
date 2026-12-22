@@ -56,12 +56,13 @@ public:
   Node::OpStatus eval(Process& process, Node& code);
 
   Node::OpStatus eval(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus eval_eval(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
   Node::OpStatus eval_lisp_op(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, Op op);
   Node::OpStatus eval_identifier_head(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, string identifier);
 
    // eval individual items and return vec
-  Node::OpStatus eval_each_element(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus eval_each_element(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, UnsignedInteger prepend_count=0);
 
   Node::OpStatus setq(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
@@ -70,6 +71,10 @@ public:
 
   Node::OpStatus push_front(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus pop_front(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+
+  Node::OpStatus ret_vector(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus ret_list(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus ret_deque(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
 
   Node::OpStatus add(Process& process, const  Vector& vector, UnsignedInteger start) ;

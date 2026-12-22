@@ -14,6 +14,7 @@ public:
 
 
   virtual OpStatusRef lookup(const string&name) = 0 ;
+  virtual OpStatusRef lookup(ptr_R sym)  =0;
   virtual void  add(const string&name, ptr_U value) =0;
 //  virtual OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) = 0;
 /*
