@@ -57,7 +57,7 @@ Node::OpStatus Node::push_front(unique_ptr<Node> value) {
     if constexpr (is_same_v<T, Vector>){
       //cout << clean_function_name()  + ":" <<  value->_to_str() << "\n";
       auto msg = "Warning!: Node::push_front() with vector object";
-      MYLOGGER_MSG(trace_function, msg, SLOG_FUNC_INFO);
+      MYLOGGER_MSG(trace_function, msg, SLOG_NODE_OP);
       cerr << msg << "\n";
       arg.insert(arg.begin(), move(value));
       return {true, create(true)}; 
@@ -251,8 +251,8 @@ Node::OpStatus Node::pop_front() {
     if constexpr (is_same_v<T, Vector>){
       //cout << clean_function_name()  + ":" <<  value->_to_str() << "\n";
       auto msg = "Warning!: Node::pop_front() with vector object";
-      MYLOGGER_MSG(trace_function, msg, SLOG_FUNC_INFO);
-      spdlog::error(clean_function_name() + ": " + msg);
+      MYLOGGER_MSG(trace_function, msg, SLOG_NODE_OP);
+      spdlog::warn(clean_function_name() + ": " + msg);
       cerr << msg << "\n";
       auto front = move(arg.front());
        arg.erase(arg.begin());

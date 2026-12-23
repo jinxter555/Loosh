@@ -103,9 +103,74 @@ Node::OpStatus Lisp::pop_back(Process& process, Node::Vector& cc_vec, UnsignedIn
 
 
 Node::OpStatus Lisp::push_front(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+
+  auto scope= process.current_scope();
+  
+  if(!scope) {
+    cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+  auto value = eval(process, *cc_vec[start+1]);
+  if(!value.first) {
+    cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+
+
+  // add value() if it's lookup_t before string
+  auto identifier = cc_vec[start]->value()->_to_str();
+  auto identifer_status_ref = scope->lookup(identifier);
+  cout << "1 identifier_status_ref: " << identifer_status_ref <<" \n";
+  if(!identifer_status_ref.first) {
+    auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+
+  identifer_status_ref.second.push_front(move(value.second));
+  //identifer_status_ref.second.push_front(Node::create(12345l));
+  cout << "2 identifier_status_ref: " << identifer_status_ref <<" \n";
+  return {true, Node::create(Atom::ok, Node::Type::Atom)};
+
 }
+
+
+
 Node::OpStatus Lisp::pop_front(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+
+  auto scope= process.current_scope();
+  
+  if(!scope) {
+    cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+  
+
+  auto identifier = cc_vec[start]->value()->_to_str();
+  
+  auto identifer_status_ref = scope->lookup(identifier);
+  if(!identifer_status_ref.first) {
+    auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+  if(identifer_status_ref.second._size() == 0) {
+    auto msg = clean_function_name() + ": identifier: " + identifier + " empty!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+
+  auto value = identifer_status_ref.second.pop_front();
+  if(!value.first) {
+    cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
+    return {true, Node::create(Atom::error, Node::Type::Atom)};
+  }
+  return value;
 }
+
+
 
 
 }
