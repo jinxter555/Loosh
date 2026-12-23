@@ -208,6 +208,7 @@ string Lisp::_to_str(Lisp::Op op) {
     case Lisp::Op::ihash: return "ihash";
     case Lisp::Op::object: return "object";
     case Lisp::Op::integer_: return "integer";
+    case Lisp::Op::unsigned_integer: return "unsigned_integer";
     case Lisp::Op::float_: return "float";
     case Lisp::Op::number: return "number";
     case Lisp::Op::string_: return "string";

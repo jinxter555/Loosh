@@ -179,28 +179,32 @@ Node::OpStatus Lisp::index(Process& process, Node::Vector& cc_vec, UnsignedInteg
     cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
     return {false, Node::create()};
   }
-  auto value = eval(process, *cc_vec[start+1]);
-  if(!value.first) {
+  auto idx_status = eval(process, *cc_vec[start+1]);
+  if(!idx_status.first) {
     cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
     return {false, Node::create()};
   }
+  //auto idx = idx_status.second->_get_unsigned_integer();
+  auto idx = idx_status.second->_get_integer();
 
 
   // add value() if it's lookup_t before string
   auto identifier = cc_vec[start]->value()->_to_str();
-  auto identifer_status_ref = scope->lookup(cc_vec[start].get());
-  cout << "1 identifier_status_ref: " << identifer_status_ref <<" \n";
-  if(!identifer_status_ref.first) {
+  auto seq_status_ref = scope->lookup(cc_vec[start].get());
+  if(!seq_status_ref.first) {
     auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
     cerr << msg << "\n";
     return {false, Node::create(Node::Type::Null)};
   }
+  auto &seq = seq_status_ref.second;
+  if(idx >= seq._size() || idx < 0) {
+    auto msg = clean_function_name() + ": index out of bound: " + to_string(idx) + "!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
 
-  identifer_status_ref.second.push_front(move(value.second));
-  //identifer_status_ref.second.push_front(Node::create(12345l));
-  cout << "2 identifier_status_ref: " << identifer_status_ref <<" \n";
-  return {true, Node::create(Atom::ok, Node::Type::Atom)};
+  }
 
+  return {true, seq[idx].second.clone()};
 }
 
 

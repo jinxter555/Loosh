@@ -188,6 +188,7 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
   case Op::pop_front: { return pop_front(process, cc_vec, start ); }
   case Op::vector: { return eval_each_element(process, cc_vec, start); }
   case Op::eval: { return eval_eval(process, cc_vec, start); }
+  case Op::index: { return index(process, cc_vec, start); }
 
 
   case Op::print: {
