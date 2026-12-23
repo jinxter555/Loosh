@@ -95,7 +95,38 @@ void Scope::add(const string& name, Node::ptr_U value) {
   }
 }
 
-Node::OpStatusRef Scope::lookup(ptr_R sym) {}
+Node::OpStatusRef Scope::lookup(ptr_R sym) {
+  //MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL);
+  MYLOGGER_MSG(trace_function, "Sym:" + sym->_to_str() +  ", type:" + Node::_to_str(sym->m_type), SLOG_FUNC_EVAL);
+
+
+  switch(sym->m_type) {
+  case Node::Type::Token: {
+    auto identifier = sym->value()->_to_str();
+    return lookup(identifier);
+  }
+
+  case Node::Type::Lookup:
+  case Node::Type::Lookup_m:
+  case Node::Type::Lookup_g: {
+    auto symbol_index = get<UnsignedInteger>(sym->m_value);
+    auto vptr = (*m_vector_array)[symbol_index];
+    return vptr;
+
+  }
+
+
+  case Node::Type::Identifier:
+  case Node::Type::Identifier_g:
+  case Node::Type::Identifier_m: {
+    auto identifier = sym->value()->_to_str();
+    return lookup(identifier);
+
+  }
+  default: {}}
+
+}
 
 Node::OpStatusRef Scope::lookup(const string&name) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)

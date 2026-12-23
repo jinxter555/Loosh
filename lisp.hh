@@ -72,6 +72,7 @@ public:
   Node::OpStatus push_front(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus pop_front(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
+  Node::OpStatus index(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus ret_vector(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus ret_list(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus ret_deque(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);

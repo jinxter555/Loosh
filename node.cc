@@ -568,6 +568,32 @@ Node::OpStatusRef Node::operator[](UnsignedInteger index) {
     }
     return {true, *cc_vec[index]};}
 
+  case Type::DeQue: {
+    DeQue& cc_dq = get<DeQue>(m_value);
+    UnsignedInteger cc_dq_size =  static_cast<Integer>(cc_dq.size());
+    if(index < 0 || index >= cc_dq_size){
+      string msg = "Index " + to_string(index) + " is out of bound for list size " + to_string(cc_dq_size) + ".";
+      return {false, Error::ref(Error::Type::IndexOutOfBounds, msg)};
+    }
+    return {true, *cc_dq[index]};
+    //return {true, cc_dq[index]};
+  }
+
+  case Type::List: {
+    List& cc_list = get<List>(m_value);
+    if(index < 0 || index >= cc_list.size()){
+      string msg = "Index " + to_string(index) + " is out of bound for list size " + to_string(cc_list.size()) + ".";
+      return {false, Error::ref(Error::Type::IndexOutOfBounds, msg)};
+    }
+    UnsignedInteger i=0; 
+    for(auto &ele : cc_list ){
+      if(i==index) return {true, *ele};
+      i++;
+    }
+
+  }
+
+
   case Type::IMap: {
     IMap& imap = get<IMap>(m_value);
     if (auto it = imap.find(index); it != imap.end())  return {true, *imap[index]};

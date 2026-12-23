@@ -1,5 +1,5 @@
 {
   "C_Cpp.default.compilerPath": "/usr/bin/clang++-21",
   "cmake.sourceDirectory": "/home/jt/projects/cpp/lisp/loosh/test_cc",
-  "C_Cpp.errorSquiggles": "disabled"
+  "C_Cpp.errorSquiggles": "enabled"
 }
