@@ -81,7 +81,7 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
 
   switch (node_head.m_type) {
   case Node::Type::Op: {
-    cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
+    //cout << "eval(): type is op : " <<  Lisp::_to_str( node_head._get_op()) << "!\n";
     return Lisp::eval_lisp_op(process, cc_vec, start+1, node_head._get_op());
   }
 
@@ -189,6 +189,7 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
   case Op::vector: { return eval_each_element(process, cc_vec, start); }
   case Op::eval: { return eval_eval(process, cc_vec, start); }
   case Op::index: { return index(process, cc_vec, start); }
+  case Op::set_element: { return set_element(process, cc_vec, start); }
 
 
   case Op::print: {

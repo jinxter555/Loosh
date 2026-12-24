@@ -185,7 +185,13 @@ Node::OpStatus Lisp::index(Process& process, Node::Vector& cc_vec, UnsignedInteg
     return {false, Node::create()};
   }
   //auto idx = idx_status.second->_get_unsigned_integer();
-  auto idx = idx_status.second->_get_integer();
+  Node::Integer idx;
+  try { idx = idx_status.second->_get_integer();
+  } catch(...) {
+    auto msg = clean_function_name() + ": Index Integer Error!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
 
 
   // add value() if it's lookup_t before string
@@ -205,6 +211,59 @@ Node::OpStatus Lisp::index(Process& process, Node::Vector& cc_vec, UnsignedInteg
   }
 
   return {true, seq[idx].second.clone()};
+}
+
+
+Node::OpStatus Lisp::set_element(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+
+  auto scope= process.current_scope();
+  
+  if(!scope) {
+    cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+  auto idx_status = eval(process, *cc_vec[start+1]);
+  if(!idx_status.first) {
+    cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+  //auto idx = idx_status.second->_get_unsigned_integer();
+  Node::Integer idx;
+  try { idx = idx_status.second->_get_integer();
+  } catch(...) {
+    auto msg = clean_function_name() + ": Index Integer Error!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+
+
+  // add value() if it's lookup_t before string
+  auto identifier = cc_vec[start]->value()->_to_str();
+  auto seq_status_ref = scope->lookup(cc_vec[start].get());
+  if(!seq_status_ref.first) {
+    auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+  auto &seq = seq_status_ref.second;
+  if(idx >= seq._size() || idx < 0) {
+    auto msg = clean_function_name() + ": index out of bound: " + to_string(idx) + "!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+
+  }
+
+  auto value = eval(process, *cc_vec[start+2]);
+  if(!value.first) {
+    cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+
+  //seq[idx].second = move(value.second);
+  seq[idx].second.set(  move(value.second));
+  return {true, Node::create(Atom::ok, Node::Type::Atom)};
+
 }
 
 
