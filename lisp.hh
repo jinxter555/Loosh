@@ -74,6 +74,9 @@ public:
 
   Node::OpStatus index(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus set_element(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus first(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus last(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus rest(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
   Node::OpStatus ret_vector(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus ret_list(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);

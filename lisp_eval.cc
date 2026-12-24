@@ -189,6 +189,9 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
   case Op::vector: { return eval_each_element(process, cc_vec, start); }
   case Op::eval: { return eval_eval(process, cc_vec, start); }
   case Op::index: { return index(process, cc_vec, start); }
+  case Op::first: { return first(process, cc_vec, start); }
+  case Op::last: { return last(process, cc_vec, start); }
+  case Op::rest: { return rest(process, cc_vec, start); }
   case Op::set_element: { return set_element(process, cc_vec, start); }
 
 
