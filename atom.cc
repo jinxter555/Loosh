@@ -90,13 +90,19 @@ const Node::UnsignedInteger Atom::kernel=str_to_atom("kernel");
 const Node::UnsignedInteger Atom::scope=str_to_atom("scope");
 const Node::UnsignedInteger Atom::frame=str_to_atom("frame");
 const Node::UnsignedInteger Atom::process=str_to_atom("process");
+const Node::UnsignedInteger Atom::process_branch=str_to_atom("process_branch");
 const Node::UnsignedInteger Atom::pid=str_to_atom("pid");
 const Node::UnsignedInteger Atom::ppid =str_to_atom("ppid");
 const Node::UnsignedInteger Atom::parent=str_to_atom("parent");
+
 const Node::UnsignedInteger Atom::name=str_to_atom("name");
 
 const Node::UnsignedInteger Atom::frame_vec=str_to_atom("frame_vec");
 const Node::UnsignedInteger Atom::scope_vec=str_to_atom("scope_vec");
+const Node::UnsignedInteger Atom::registry=str_to_atom("registry");
+
+const Node::UnsignedInteger Atom::object=str_to_atom("object");
+const Node::UnsignedInteger Atom::object_registry=str_to_atom("object_registry");
 
 
 const Node::UnsignedInteger Atom::lang=str_to_atom("lang");

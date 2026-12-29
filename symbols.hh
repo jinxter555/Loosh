@@ -11,6 +11,7 @@ namespace Loosh
 // symbols table
 //class Symbols : public Meta {
 class Symbols : public Meta {
+  static std::hash<std::string> hasher;
 public:
   using LookupStatus = pair<bool, Lookup_t>;
   Symbols() ;  
@@ -23,6 +24,9 @@ public:
   string _to_str() const override;
   bool is_symbols() const;
   UnsignedInteger _size() const override;
+
+  UnsignedInteger str_to_atom(const string& input);
+  string atom_to_str(UnsignedInteger v);
 
 };
 

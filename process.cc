@@ -1,6 +1,9 @@
+//#include <cstdint>
+
 #include "atom.hh"
 #include "process.hh"
 #include "frame.hh"
+
 
 #include "trace_guard.hh"
 #define SLOG_DEBUG_TRACE_FUNC
@@ -31,9 +34,15 @@ unique_ptr<Process> Process::create(UnsignedInteger new_pid, UnsignedInteger ppi
 
 
 
+
+
   proc->frame_vec = frame_vec.get();
 
+  auto registry_imap= Node::create(Node::Type::IMap);
+  proc->object_registry = registry_imap.get();
+
   proc->atom_add(Loosh::Atom::frame_vec, move(frame_vec));
+  proc->atom_add(Loosh::Atom::object_registry, move(registry_imap));
 
 
   //proc->set_parent(Meta::_get_parent()); // _get_parent node
@@ -113,9 +122,34 @@ Node::OpStatusRef Process::lookup(const string&name) {
  }
 Node::OpStatusRef Process::lookup(ptr_R sym) {}
 
- void  Process::add(const string&name, ptr_U value) { }
+void  Process::add(const string&name, ptr_U value) { }
 //Node::OpStatus Process::atom_add(UnsignedInteger key, unique_ptr<Node> ) {}
 
+Node::ptr_U Process::object_register(Node::ptr_U obj) { 
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
+
+  auto ptr = obj.get();
+  switch(obj->_get_type()){
+  case Node::Type::List:
+  case Node::Type::Vector:
+  case Node::Type::DeQue:
+  case Node::Type::Lock: {
+    cout << "registering object: " << obj->_to_str() <<" \n";
+    object_registry->set((Node::UnsignedInteger)(ptr), move(obj));
+    return Node::create(ptr);
+  }
+/*
+  case Node::Type::Raw: {
+    cout << "return raw pointer: " << obj->_to_str() <<" \n";
+    auto ptr_inner = obj->_get_ptr_r();
+    return Node::create(ptr_inner);
+  }
+*/
+  default: 
+    cout << "return object: " << obj->_to_str() <<" \n";
+    return obj;
+  }
+}
 
 }
 

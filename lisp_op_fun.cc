@@ -26,14 +26,18 @@ Node::OpStatus Lisp::setq(Process& process, Node::Vector& cc_vec, UnsignedIntege
     }
     auto identifier = cc_vec[start]->value()->_to_str();
     //cout << "setq identifier: " << identifier << "\n";
-    auto value = eval(process, *cc_vec[start+1]);
+    //auto value = eval(process, *cc_vec[start+1]);
+    auto value = eval_no_eval_rptr(process, *cc_vec[start+1]);
     if(!value.first) {
       cerr  << clean_function_name() + ": setq " + identifier + " value! " << scope->_to_str()<< "\n";
       return {false, Node::create()};
     }
     //scope->add(cc_vec[start]->_to_str(), move(cc_vec[start+1]) );
     //scope->add(cc_vec[start]->_to_str(), move(value.second));
-    scope->add(identifier, move(value.second));
+
+    //scope->add(identifier, move(value.second));
+    scope->add(identifier, process.object_register(move(value.second)));
+
     //cout << "scope after setq: scope---:\n" <<  scope->_to_str() << "\n---\n\n";
 
     return {true, Node::create(Atom::ok, Node::Type::Atom)};
@@ -194,7 +198,7 @@ Node::OpStatus Lisp::index(Process& process, Node::Vector& cc_vec, UnsignedInteg
   }
 
 
-  // add value() if it's lookup_t before string
+  /*
   auto identifier = cc_vec[start]->value()->_to_str();
   auto seq_status_ref = scope->lookup(cc_vec[start].get());
   if(!seq_status_ref.first) {
@@ -202,17 +206,25 @@ Node::OpStatus Lisp::index(Process& process, Node::Vector& cc_vec, UnsignedInteg
     cerr << msg << "\n";
     return {false, Node::create(Node::Type::Null)};
   }
-  auto &seq = seq_status_ref.second;
-  if(idx >= seq._size() || idx < 0) {
+  */
+  auto seq_status = eval(process, *cc_vec[start]);
+  auto &seq = seq_status.second;
+  if(idx >= seq->_size() || idx < 0) {
     auto msg = clean_function_name() + ": index out of bound: " + to_string(idx) + "!";
     cerr << msg << "\n";
     return {false, Node::create(Node::Type::Null)};
 
   }
 
-  return {true, seq[idx].second.clone()};
+  if(!seq_status.first)  return seq_status; 
+
+  return {true, (*seq_status.second)[idx].second.clone()};
+
+
+
 }
 
+// set_element var index_num value
 
 Node::OpStatus Lisp::set_element(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
@@ -223,6 +235,8 @@ Node::OpStatus Lisp::set_element(Process& process, Node::Vector& cc_vec, Unsigne
     cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
     return {false, Node::create()};
   }
+
+
   auto idx_status = eval(process, *cc_vec[start+1]);
   if(!idx_status.first) {
     cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
@@ -238,15 +252,12 @@ Node::OpStatus Lisp::set_element(Process& process, Node::Vector& cc_vec, Unsigne
   }
 
 
-  // add value() if it's lookup_t before string
-  auto identifier = cc_vec[start]->value()->_to_str();
-  auto seq_status_ref = scope->lookup(cc_vec[start].get());
-  if(!seq_status_ref.first) {
-    auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
-    cerr << msg << "\n";
-    return {false, Node::create(Node::Type::Null)};
-  }
-  auto &seq = seq_status_ref.second;
+  auto identifier = cc_vec[start]->value()->_to_str(); 
+  //auto seq_status = eval(process, *cc_vec[start]); // return a status of ptr_R
+  auto seq_status = eval_no_eval_rptr(process, *cc_vec[start]); // return a status of ptr_R
+
+  auto &seq = seq_status.second->get_node();
+  if(!seq_status.first)  return seq_status; 
   if(idx >= seq._size() || idx < 0) {
     auto msg = clean_function_name() + ": index out of bound: " + to_string(idx) + "!";
     cerr << msg << "\n";
@@ -254,14 +265,21 @@ Node::OpStatus Lisp::set_element(Process& process, Node::Vector& cc_vec, Unsigne
 
   }
 
+
   auto value = eval(process, *cc_vec[start+2]);
+  cout << clean_function_name() + ":value_status: " << value << "\n";
   if(!value.first) {
     cerr  << clean_function_name() + ": " + " value eval! " << scope->_to_str()<< "\n";
     return {false, Node::create()};
   }
 
   //seq[idx].second = move(value.second);
-  seq[idx].second.set(  move(value.second));
+  //seq[idx].second.set(  move(value.second));
+  //seq[idx].second.set(  process.object_register(move(value.second)));
+  //seq.set( idx, process.object_register(move(value.second)));
+  cout << clean_function_name() + "1 :seq: " << seq._to_str() << "\n";
+  seq.set( idx, move(value.second));
+  cout << clean_function_name() + "2 :seq: " << seq._to_str() << "\n";
   return {true, Node::create(Atom::ok, Node::Type::Atom)};
 
 }
@@ -313,7 +331,6 @@ Node::OpStatus Lisp::last(Process& process, Node::Vector& cc_vec, UnsignedIntege
 
 Node::OpStatus Lisp::rest(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
-
   auto scope= process.current_scope();
   
   if(!scope) {
@@ -321,6 +338,8 @@ Node::OpStatus Lisp::rest(Process& process, Node::Vector& cc_vec, UnsignedIntege
     return {false, Node::create()};
   }
 
+  
+  /*
   // add value() if it's lookup_t before string
   auto identifier = cc_vec[start]->value()->_to_str();
   auto seq_status_ref = scope->lookup(cc_vec[start].get());
@@ -330,19 +349,48 @@ Node::OpStatus Lisp::rest(Process& process, Node::Vector& cc_vec, UnsignedIntege
     return {false, Node::create(Node::Type::Null)};
   }
   auto &seq = seq_status_ref.second;
+*/
+  auto seq_status = eval(process, *cc_vec[start]);
+  if(!seq_status.first) {
+    auto msg = clean_function_name() + ": sequence eval  error!";
+    cerr << msg << "\n";
+    return {false, Node::create(Node::Type::Null)};
+  }
+  auto &seq  = seq_status.second->get_node();
+
+
 
   Vector result_cc_vec; UnsignedInteger cc_vec_size=cc_vec.size();
-
   result_cc_vec.reserve(cc_vec_size - 1);
+
+
   for(UnsignedInteger i=start; i<=cc_vec_size; i++ ) {
-    result_cc_vec.push_back(seq[i].second.clone());
-
-
+    auto &ele = seq[i].second;
+    result_cc_vec.push_back(ele.clone());
   }
   
   return {true, Node::create(move(result_cc_vec))};
 }
 
 
+
+Node::OpStatus Lisp::defmacro(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+  auto scope= process.current_scope();
+  
+  if(!scope) {
+    cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
+    return {false, Node::create()};
+  }
+
+  auto identifier = cc_vec[start]->value()->_to_str();
+
+  Meta code_block;
+  code_block.m_vector_array->resize(3);
+
+
+  //scope->add(identifier, move(value.second));
+
+}
 
 }

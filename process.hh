@@ -15,6 +15,7 @@ namespace Loosh
 class Process : public Environment {
   friend class ProcessBranch;
   Node* frame_vec;
+  Node* object_registry;
 private:
   void set_pid(UnsignedInteger pid);
   void set_ppid(UnsignedInteger ppid);
@@ -38,6 +39,8 @@ public:
   OpStatusRef lookup(const string&name) override ;
   OpStatusRef lookup(ptr_R) override;
   void  add(const string&name, ptr_U value) override ;
+
+  ptr_U object_register(ptr_U );
   //OpStatus atom_add(UnsignedInteger key, unique_ptr<Node> ) override;
 
 

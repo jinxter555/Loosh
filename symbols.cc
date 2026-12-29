@@ -13,6 +13,8 @@
 using namespace std;
 namespace Loosh {
 
+std::hash<string> Symbols::hasher;
+
 Symbols::Symbols() : Meta() {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
   m_cc_class->set_value_type(Atom::symbols, Node::Type::Atom);
@@ -29,6 +31,7 @@ Node::Lookup_t Symbols::add(const string&name) {
   UnsignedInteger symbol_index = m_vector_array->_size();
   m_vector_array->push_back(Node::create(name));
   m_string_map->add(name, Node::create(symbol_index));
+  m_atom_map->add(str_to_atom(name), Node::create(symbol_index));
   return symbol_index;
 
 }
@@ -69,6 +72,7 @@ Node::Lookup_t Symbols::add_or_lookup(const string&name) {
   } else {
     UnsignedInteger symbol_index = m_vector_array->_size();
     m_string_map->add(name, Node::create(symbol_index));
+    m_atom_map->add(str_to_atom(name), Node::create(symbol_index));
     m_vector_array->push_back(Node::create(name));
     return symbol_index;
   }
@@ -90,5 +94,13 @@ bool Symbols::is_symbols() const {
 }
 
 Node::UnsignedInteger Symbols::_size() const { return m_vector_array->_size();}
+
+Node::UnsignedInteger Symbols::str_to_atom(const string& str_value) {
+  UnsignedInteger hashed_value = hasher(str_value);
+  //m_atoms->atom_add(hashed_value,  Node::create(str_value));
+  return hashed_value;
+}
+
+
 
 }

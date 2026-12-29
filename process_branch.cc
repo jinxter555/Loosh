@@ -17,8 +17,9 @@ ProcessBranch::ProcessBranch(Meta*r) :  m_root(r){
 
   //auto pb = Meta::create(m_root);
   auto pb = m_root->create_child("process branch");
+  pb->m_cc_class->set_value_type(Atom::process_branch, Node::Type::Atom);
   m_process_branch = pb.get();
-  m_root->atom_add(Atom::process, move(pb));
+  m_root->atom_add(Atom::process_branch, move(pb));
 
 }
 

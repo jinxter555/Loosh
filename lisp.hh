@@ -54,6 +54,7 @@ public:
 
 
   Node::OpStatus eval(Process& process, Node& code);
+  Node::OpStatus eval_no_eval_rptr(Process& process, Node& code);
 
   Node::OpStatus eval(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus eval_eval(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
@@ -81,6 +82,7 @@ public:
   Node::OpStatus ret_vector(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus ret_list(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
   Node::OpStatus ret_deque(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
+  Node::OpStatus defmacro(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
 
   Node::OpStatus add(Process& process, const  Vector& vector, UnsignedInteger start) ;
