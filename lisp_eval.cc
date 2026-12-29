@@ -28,11 +28,13 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
     auto value = code.value();
     //cout << clean_function_name() + ": value : " << *value <<  ", mtype:" << Node::_to_str(value->m_type) + "\n\n";
     auto ret_status = eval(process, *value);
-    if(!ret_status.first) {
-      cerr << "eval token error:" << code._to_str() << "\n";
-      return ret_status;
+    if(!ret_status.first) { 
+      auto msg = clean_function_name() + ": eval token error: " + code._to_str();
+      MYLOGGER_MSG(trace_function, msg, SLOG_FUNC_EVAL)
+      cerr << msg << "\n";
     }
-    return  ret_status;}
+    return  ret_status;
+  }
   case Node::Type::Vector: {
     auto &cc_vec = code._get_vector_ref();
     MYLOGGER_MSG(trace_function, "cc_vec: " + Node::_to_str(cc_vec), SLOG_FUNC_EVAL)
@@ -40,7 +42,7 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
   }
   case Node::Type::Identifier: {
     auto identifier = code.value()->_to_str();
-    cout << clean_function_name() + " :identifier: " << identifier << "\n";
+    //cout << clean_function_name() + " :identifier: " << identifier << "\n";
     auto scope = process.current_scope();
     auto value_status_ref = scope->lookup(identifier);
     if(value_status_ref.first) {
@@ -49,9 +51,11 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
       return eval(process, node_value);
 
     } else {
-      auto msg = clean_function_name() + ": identifier: " + identifier + " not found!";
-      cerr  << msg << "\n";
-      return {false, Node::create_error(Node::Error::Type::SymbolNotFound, msg)};
+      auto msg = "Identifier: " + identifier + " not found!";
+      MYLOGGER_MSG(trace_function, msg, SLOG_FUNC_EVAL)
+      cerr  << clean_function_name() + " : " +  msg << "\n";
+      //return {false, Node::create_error(Node::Error::Type::SymbolNotFound, msg)};
+      return {false, Node::create()};
     }
   }
   case Node::Type::Raw: {
@@ -77,8 +81,8 @@ Node::OpStatus Lisp::eval_no_eval_rptr(Process& process, Node& code) {
     auto ret_status = eval_no_eval_rptr(process, *value);
     if(!ret_status.first) {
       cerr << "eval token error:" << code._to_str() << "\n";
-      return ret_status;
     }
+    return ret_status;
   }
   case Node::Type::Identifier: {
     auto identifier = code.value()->_to_str();
@@ -89,10 +93,10 @@ Node::OpStatus Lisp::eval_no_eval_rptr(Process& process, Node& code) {
 
       auto &node_value = value_status_ref.second;
       if(node_value.m_type==Node::Type::Raw) {
-        cout << " value: " << node_value.get_node()._to_str() << "\n";
+        //cout << "1 value: " << node_value.get_node()._to_str() << "\n";
         return {true, Node::create(node_value._get_ptr_r())};
       }
-      cout << " value: " << value_status_ref.second._to_str() << "\n";
+      cout << " 2 value: " << value_status_ref.second._to_str() << "\n";
       return {true, value_status_ref.second.clone()};
 
     } else {
@@ -104,7 +108,6 @@ Node::OpStatus Lisp::eval_no_eval_rptr(Process& process, Node& code) {
   default:
     return eval(process, code);
   }
-
 }
 
 
@@ -119,6 +122,9 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
 
   ////auto &node_head = cc_vec[start]->get_node();
   auto op_node_status = eval(process, *cc_vec[start]);
+  
+  if(!op_node_status.first) return op_node_status;
+
   auto &node_head  = *op_node_status.second;
 
 

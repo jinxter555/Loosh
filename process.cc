@@ -134,7 +134,7 @@ Node::ptr_U Process::object_register(Node::ptr_U obj) {
   case Node::Type::Vector:
   case Node::Type::DeQue:
   case Node::Type::Lock: {
-    cout << "registering object: " << obj->_to_str() <<" \n";
+    //cout << "registering object: " << obj->_to_str() <<" \n";
     object_registry->set((Node::UnsignedInteger)(ptr), move(obj));
     return Node::create(ptr);
   }
@@ -146,7 +146,7 @@ Node::ptr_U Process::object_register(Node::ptr_U obj) {
   }
 */
   default: 
-    cout << "return object: " << obj->_to_str() <<" \n";
+    //cout << "return object: " << obj->_to_str() <<" \n";
     return obj;
   }
 }
