@@ -39,7 +39,14 @@ Node::Lookup_t Symbols::add(const string&name) {
 string Symbols::_to_str() const {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
   AUTO_TRACE();
-  return "Symbols:{" + Meta::_to_str() + " }";
+  //return "Symbols:{" + Meta::_to_str() + " }";
+  auto s = m_vector_array->_size();
+  string result ="";
+  for(UnsignedInteger i =1; i  < s; i++) {
+    auto ele_status_ref = (*m_vector_array)[i];
+    result += ele_status_ref.second._to_str() + " ";
+  }
+  return result;
 }
 
 Symbols::LookupStatus Symbols::lookup(const string&name) {

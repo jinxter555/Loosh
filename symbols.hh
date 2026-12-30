@@ -20,6 +20,7 @@ public:
 
   Lookup_t add_or_lookup(const string&name);
   LookupStatus lookup(const string&name);
+  LookupStatus lookup(const Atom_t atom);
   Lookup_t add(const string&name);
   string _to_str() const override;
   bool is_symbols() const;

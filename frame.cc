@@ -68,6 +68,13 @@ Scope* Frame::current_scope() {
  // return array_back(); 
 }
 Scope* Frame::front_scope() { 
+  if(m_vector_array->_size() == 0 ) return nullptr;
+  auto  scope_ref = m_vector_array->front();
+  auto ptr = dynamic_cast<Scope*>( &scope_ref.second);
+  if(ptr==nullptr) {
+    cerr << clean_function_name() + ": is nullptr!\n";
+  }
+  return ptr;
   //return array_front(); 
 }
 Node::OpStatusRef Frame::lookup(ptr_R sym) {}

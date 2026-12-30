@@ -25,6 +25,8 @@ void Lisp::set_op_str() {
   m_ops->set("nil",   Op::nil);
   m_ops->set("root",   Op::root);
   m_ops->set("atom",   Op::atom);
+  m_ops->set("symbol",   Op::symbol);
+  m_ops->set("symbols",   Op::symbols);
   m_ops->set("new",   Op::new_);
   m_ops->set("delete",   Op::delete_);
   m_ops->set("class",   Op::class_);

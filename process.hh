@@ -29,6 +29,7 @@ public:
 
   Frame* push_frame();
   Frame* current_frame();
+  Frame* front_frame();
   void  pop_frame();
 
   Scope *push_scope();

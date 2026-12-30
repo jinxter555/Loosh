@@ -47,6 +47,7 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
     auto value_status_ref = scope->lookup(identifier);
     if(value_status_ref.first) {
       auto &node_value = value_status_ref.second.get_node();
+      //cout << " node_value: " << node_value << "\n";
       //cout << " value: " << value_status_ref.second._to_str() << "\n";
       return eval(process, node_value);
 
@@ -243,6 +244,20 @@ Node::OpStatus Lisp::eval_lisp_op(Process& process, Node::Vector& cc_vec, Unsign
   case Op::rest: { return rest(process, cc_vec, start); }
   case Op::set_element: { return set_element(process, cc_vec, start); }
   case Op::defmacro: { return defmacro(process, cc_vec, start); }
+  case Op::symbols: { 
+    auto scope = process.current_scope();
+    if(scope==nullptr) {
+      cout << "scope is null\n";
+      return {false, Node::create()};
+    }
+    auto symbols = scope->get_symbols();
+    if(symbols==nullptr) {
+      cout << "symbols ptr is null\n";
+      return {false, Node::create()};
+    }
+    cout << "symbols:  " <<  scope->get_symbols()->_to_str() << "\n";
+    return {true, Node::create(true)};
+  }
 
 
   case Op::print: {

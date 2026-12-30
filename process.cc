@@ -93,7 +93,16 @@ Frame* Process::current_frame() {
   if(ptr==nullptr) {
     cerr << clean_function_name() + ": is nullptr!\n";
   }
+  return  ptr;
+}
 
+Frame* Process::front_frame() {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_PROCESS)
+  //return  dynamic_cast<Frame*>(&frame_vec->back().second);
+  auto ptr = dynamic_cast<Frame*>(&frame_vec->front().second);
+  if(ptr==nullptr) {
+    cerr << clean_function_name() + ": is nullptr!\n";
+  }
   return  ptr;
 }
 
@@ -118,8 +127,13 @@ Scope* Process::current_scope() {
 }
 
 Node::OpStatusRef Process::lookup(const string&name) {
+  auto frame = front_frame();
+  //frame->front
 
- }
+
+
+}
+
 Node::OpStatusRef Process::lookup(ptr_R sym) {}
 
 void  Process::add(const string&name, ptr_U value) { }
