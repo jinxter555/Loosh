@@ -32,6 +32,7 @@ friend class Environment;
 friend class Scope;
 friend class Frame;
 friend class ostream;
+friend class Meta;
 
 
 public:

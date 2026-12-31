@@ -390,23 +390,12 @@ Node::OpStatus Lisp::defmacro(Process& process, Node::Vector& cc_vec, UnsignedIn
   auto code_block = make_unique<Meta>();
   code_block->m_cc_class->set_value_type(Node::Op::macro, Node::Type::Op);
 
-  cout << "start+1: " << cc_vec[start+1]->_to_str() << "\n";
-  cout << "start+2: " << cc_vec[start+2]->_to_str() << "\n";
-
-  
 
   code_block->m_vector_array->reserve(3);
   code_block->m_vector_array->push_back(Node::create(identifier));
   
-  auto arg = cc_vec[start+1]->clone(); // arg
-  cout << "arg: " << arg->_to_str() << "\n";
-  auto code  = cc_vec[start+2]->clone(); // arg
-  cout << "code: " << code->_to_str() << "\n";
-
-  //code_block->m_vector_array->push_back(cc_vec[start+1]->clone()); // arg
-  //code_block->m_vector_array->push_back(cc_vec[start+2]->clone()); // code
-  //code_block->m_vector_array->push_back(move(cc_vec[start+1])); // arg
-  //code_block->m_vector_array->push_back(move(cc_vec[start+2])); // code
+  auto arg = cc_vec[start+1]->clone(); // arg //cout << "arg: " << arg->_to_str() << "\n";
+  auto code  = cc_vec[start+2]->clone(); //cout << "code: " << code->_to_str() << "\n";
 
   code_block->m_vector_array->push_back(move(arg)); // arg
   code_block->m_vector_array->push_back(move(code)); 
@@ -423,5 +412,13 @@ Node::OpStatus Lisp::defmacro(Process& process, Node::Vector& cc_vec, UnsignedIn
   //scope->add(identifier, move(value.second));
 
 }
+
+Node::OpStatus Lisp::call_macro(Process& process, Node::Vector& cc_vec_code, int start) {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+  cout << clean_function_name() +  ": call macro!\n";
+  return {true, Node::create(5555555l)};
+
+}
+
 
 }

@@ -60,11 +60,16 @@ public:
   Node::OpStatus eval_eval(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
   Node::OpStatus eval_lisp_op(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, Op op);
+  Node::OpStatus eval_meta(Process& process, Meta& obj);
   Node::OpStatus eval_identifier_head(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, string identifier);
 
    // eval individual items and return vec
   Node::OpStatus eval_each_element(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, UnsignedInteger prepend_count=0);
 
+  // call
+  Node::OpStatus call_macro(Process& process, Node::Vector& cc_vec_code, int start);
+
+  //
   Node::OpStatus setq(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
   Node::OpStatus push_back(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);

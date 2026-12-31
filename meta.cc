@@ -41,8 +41,6 @@ Node::Vector Meta::create_vec() {
   Vector cc_vec(Index::count);
 
 
-  //cc_vec[Index::Parent] = Node::create(123l);
-  ////cc_vec[Index::Parent] = Node::create(123l);
   cc_vec[Index::Parent] = nullptr;
   cc_vec[Index::InfoMap] = Node::create(Node::Type::IMap);
   cc_vec[Index::AtomMap] = Node::create(Node::Type::IMap);
@@ -551,6 +549,10 @@ string Meta::_to_str() const {
 string Meta::_to_str(const Vector& cc_vec)  {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_TO_STR)
   string result;
+  result  += "cc_class: " +  
+    Node::_to_str( cc_vec[Index::cc_class]->m_type) + ", " 
+    + cc_vec[Index::cc_class]->_to_str() + "\n";
+
   result  += "StringMap:" + cc_vec[Index::StringMap]->_to_str() + "\n";
   result  += "Atom:" + cc_vec[Index::AtomMap]->_to_str() + "\n";
   result  += "Info:" + cc_vec[Index::InfoMap]->_to_str() + "\n";
