@@ -64,8 +64,13 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
     return eval(process, code.get_node());
     //return {true, Node::create(code._to_str())};
   }
+  case Node::Type::Meta: {
+    cout << clean_function_name() +": meta:"  << code._to_str() << "\n";
+    //Meta &m  = dynamic_cast<Meta&>( code); //auto v = m.m_vector_array->clone();
+    return {true, code.clone()};
+  }
   default: {
-    //cout << clean_function_name() + "default: " << code <<  "mtype: " << Node::_to_str(code.m_type) + "\n";
+    cout << clean_function_name() + "default: " << code <<  ", mtype: " << Node::_to_str(code.m_type) + "\n";
   }}
   
   return {true, code.clone()};

@@ -73,7 +73,7 @@ Node::ptr_R Token::value() {
 }
 
 string Token::_to_str() const {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_TO_STR);
   if(m_type != Node::Type::Token) return "Not Token";
   auto const &cc_vec = get<Vector>(m_value);
   if(!cc_vec.size()) return "Token{}";
@@ -82,7 +82,7 @@ string Token::_to_str() const {
 
 }
 string Token::_to_str(const Vector& cc_vec) {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP);
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_TO_STR);
 
   auto line =   cc_vec[static_cast<UnsignedInteger>(Token::Index::line)]->_to_str();
   auto col  =   cc_vec[static_cast<UnsignedInteger>(Token::Index::col)]->_to_str();

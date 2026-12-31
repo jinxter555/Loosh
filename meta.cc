@@ -41,13 +41,15 @@ Node::Vector Meta::create_vec() {
   Vector cc_vec(Index::count);
 
 
+  //cc_vec[Index::Parent] = Node::create(123l);
+  ////cc_vec[Index::Parent] = Node::create(123l);
   cc_vec[Index::Parent] = nullptr;
   cc_vec[Index::InfoMap] = Node::create(Node::Type::IMap);
   cc_vec[Index::AtomMap] = Node::create(Node::Type::IMap);
   cc_vec[Index::VectorArray] = Node::create(Node::Type::Vector);
   cc_vec[Index::StringMap] = Node::create(Node::Type::Map);
-  cc_vec[Index::MetaLock] = Node::create(Node::Type::Lock);
   cc_vec[Index::cc_class] = Node::create(Node::Type::Atom);
+  cc_vec[Index::MetaLock] = Node::create(Node::Type::Lock);
   cc_vec[Index::WalkerCount] = Node::create(Node::Type::AtomicInteger);
 
   return cc_vec;

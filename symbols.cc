@@ -42,7 +42,7 @@ string Symbols::_to_str() const {
   //return "Symbols:{" + Meta::_to_str() + " }";
   auto s = m_vector_array->_size();
   string result ="";
-  for(UnsignedInteger i =1; i  < s; i++) {
+  for(UnsignedInteger i =0; i  < s; i++) {
     auto ele_status_ref = (*m_vector_array)[i];
     result += ele_status_ref.second._to_str() + " ";
   }

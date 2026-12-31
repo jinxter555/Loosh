@@ -108,6 +108,7 @@ void Lisp::set_op_str() {
   m_ops->set("module",Op::module_);
   m_ops->set("defun", Op::defun);
   m_ops->set("defmacro", Op::defmacro);
+  m_ops->set("macro", Op::macro);
   m_ops->set("alias", Op::alias);
   m_ops->set("lambda", Op::lambda);
   m_ops->set("read", Op::read);
@@ -185,6 +186,8 @@ string Lisp::_to_str(Lisp::Op op) {
     case Lisp::Op::closurable_end: return "closurable_end";
     case Lisp::Op::root: return "root";
     case Lisp::Op::atom: return "atom";
+    case Lisp::Op::symbol: return "symbol";
+    case Lisp::Op::symbols: return "symbols";
     case Lisp::Op::nil: return "nil";
     case Lisp::Op::kernel: return "kernel";
     case Lisp::Op::system: return "system";
@@ -291,6 +294,7 @@ string Lisp::_to_str(Lisp::Op op) {
     case Lisp::Op::module_: return "module";
     case Lisp::Op::defun: return "defun";
     case Lisp::Op::defmacro: return "defmacro";
+    case Lisp::Op::macro: return "macro";
     case Lisp::Op::alias: return "alias";
     case Lisp::Op::lambda: return "lambda";
     case Lisp::Op::read: return "read";

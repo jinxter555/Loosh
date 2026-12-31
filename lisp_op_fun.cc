@@ -376,8 +376,10 @@ Node::OpStatus Lisp::rest(Process& process, Node::Vector& cc_vec, UnsignedIntege
 
 Node::OpStatus Lisp::defmacro(Process& process, Node::Vector& cc_vec, UnsignedInteger start) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+
+  cout << clean_function_name() << "\n";
+
   auto scope= process.current_scope();
-  
   if(!scope) {
     cerr  << clean_function_name() + ":scope status: " << scope->_to_str()<< "\n";
     return {false, Node::create()};
@@ -385,8 +387,37 @@ Node::OpStatus Lisp::defmacro(Process& process, Node::Vector& cc_vec, UnsignedIn
 
   auto identifier = cc_vec[start]->value()->_to_str();
 
-  Meta code_block;
-  code_block.m_vector_array->resize(3);
+  auto code_block = make_unique<Meta>();
+  code_block->m_cc_class->set_value_type(Node::Op::macro, Node::Type::Op);
+
+  cout << "start+1: " << cc_vec[start+1]->_to_str() << "\n";
+  cout << "start+2: " << cc_vec[start+2]->_to_str() << "\n";
+
+  
+
+  code_block->m_vector_array->reserve(3);
+  code_block->m_vector_array->push_back(Node::create(identifier));
+  
+  auto arg = cc_vec[start+1]->clone(); // arg
+  cout << "arg: " << arg->_to_str() << "\n";
+  auto code  = cc_vec[start+2]->clone(); // arg
+  cout << "code: " << code->_to_str() << "\n";
+
+  //code_block->m_vector_array->push_back(cc_vec[start+1]->clone()); // arg
+  //code_block->m_vector_array->push_back(cc_vec[start+2]->clone()); // code
+  //code_block->m_vector_array->push_back(move(cc_vec[start+1])); // arg
+  //code_block->m_vector_array->push_back(move(cc_vec[start+2])); // code
+
+  code_block->m_vector_array->push_back(move(arg)); // arg
+  code_block->m_vector_array->push_back(move(code)); 
+
+  scope->add(identifier, move(code_block));
+
+  cout << "\n";
+
+  return {true, Node::create(Atom::ok, Node::Type::Atom)};
+
+
 
 
   //scope->add(identifier, move(value.second));

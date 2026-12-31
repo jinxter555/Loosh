@@ -20,6 +20,8 @@ bool Node::type_set_object_id() { m_type = Node::Type::ObjectId; return true;};
 //-----------------------------------
 unique_ptr<Node> Node::clone() const {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP)
+  MYLOGGER_MSG(trace_function, "type: " + Node::_to_str(m_type) + ", value:" + _to_str(), SLOG_NODE_OP)
+
   return visit([&](auto&& arg) -> ptr_U {
     using U = decay_t<decltype(arg)>;
     if constexpr (is_same_v<U, monostate>) return make_unique<Node>();
@@ -33,11 +35,6 @@ unique_ptr<Node> Node::clone() const {
       if(m_type == Type::Atom) uptr->type_set_atom();
       if(m_type == Type::ObjectId) uptr->type_set_object_id();
       return uptr; }
-
-    else if constexpr (is_same_v<U, Op>) {
-      auto uptr = create(arg); // create a new objec with same value
-      return uptr;
-    }
 
     else if constexpr (is_same_v<U, Op>) {
       auto uptr = create(arg); // create a new objec with same value
@@ -61,7 +58,11 @@ unique_ptr<Node> Node::clone() const {
       return  uptr; }
 
     else if constexpr (is_same_v<U, List>) return clone(arg);
-    else if constexpr (is_same_v<U, Vector>) return clone(arg);
+    else if constexpr (is_same_v<U, Vector>) {
+      auto uptr = clone(arg); 
+      uptr->m_type = m_type;
+      return move(uptr);
+    }
     else if constexpr (is_same_v<U, DeQue>) return clone(arg);
     else if constexpr (is_same_v<U, Map>) return clone(arg);
     else if constexpr (is_same_v<U, IMap>) return clone(arg);
@@ -69,7 +70,12 @@ unique_ptr<Node> Node::clone() const {
     //else if constexpr (is_same_v<U, ptr_U>) return create();
     else if constexpr (is_same_v<U, Fun>) return clone(arg);
     else if constexpr (is_same_v<U, Fun>) return clone(arg);
-    else return nullptr;
+    else if constexpr (is_same_v<U, AtomicInteger>) return clone(arg);
+    else if constexpr (is_same_v<U, Lock>) return clone(arg);
+    else {
+      cerr << "clone not valid!\n";
+      return nullptr;
+    }
   }, m_value);
 
 }
@@ -78,8 +84,14 @@ unique_ptr<Node> Node::clone() const {
 unique_ptr<Node> Node::clone(const List& cc_list) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP)
   List cloned_list;
-  for(const auto& child_ptr_u : cc_list ) 
-    cloned_list.push_back(child_ptr_u->clone());
+  for(const auto& child_ptr_u : cc_list )  {
+    if(child_ptr_u ==nullptr) {
+      cloned_list.push_back(nullptr);
+    } else {
+      cloned_list.push_back(child_ptr_u->clone());
+    }
+
+  }
   return create(move(cloned_list));
 }
 
@@ -89,8 +101,13 @@ unique_ptr<Node> Node::clone(const DeQue& cc_deque) {
 
   DeQue cloned_deque;
 
-  for(const auto& child_ptr_u : cc_deque ) 
-    cloned_deque.push_back(child_ptr_u->clone());
+  for(const auto& child_ptr_u : cc_deque )  {
+    if(child_ptr_u ==nullptr) {
+      cloned_deque.push_back(nullptr);
+    } else {
+      cloned_deque.push_back(child_ptr_u->clone());
+    }
+  }
   return create(move(cloned_deque));
 }
 
@@ -100,8 +117,13 @@ unique_ptr<Node> Node::clone(const Vector& cc_vec) {
 
   Vector cloned_vector;
 
-  for(const auto& child_ptr_u : cc_vec ) 
-    cloned_vector.push_back(child_ptr_u->clone());
+  for(const auto& child_ptr_u : cc_vec ) {
+    if(child_ptr_u ==nullptr) {
+      cloned_vector.push_back(nullptr);
+    } else {
+      cloned_vector.push_back(child_ptr_u->clone());
+    }
+  }
   return create(move(cloned_vector));
 }
 
@@ -141,7 +163,11 @@ unique_ptr<Node> Node::clone(const IMap& map) {
 
   IMap cloned_map;
   for(const auto& [key, child_ptr] : map) {
-    cloned_map.try_emplace(key, child_ptr->clone());
+    if(child_ptr ==nullptr) {
+      cloned_map.try_emplace(key, nullptr);
+    } else {
+      cloned_map.try_emplace(key, child_ptr->clone());
+    }
   }
   return create(move(cloned_map));
 }
