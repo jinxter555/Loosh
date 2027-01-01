@@ -16,12 +16,18 @@ Node::OpStatus Lisp::add(Process& process, const Vector& cc_vec, UnsignedInteger
   for(UnsignedInteger i=start; i <s; i++) {
     auto& element = cc_vec[i];
     auto ev_status = eval(process, *element);
+    //cout <<  clean_function_name() + ": ele status" <<  ev_status << "\n";
     if(!ev_status.first) {
       cerr << "builtin_add eval() error: " << ev_status.second->_to_str() << "\n";
       return ev_status;
     }
     auto t2 = *result + *ev_status.second;
+    if(t2.m_type == Node::Type::Error) {
+      cerr  << clean_function_name() + " : eval error : " + ev_status.second->_to_str() << "\n";
+      return {false, Node::create()};
+    }
     result->m_value  = move(t2.m_value);
+    
   }
   return {true, move(result)};
 }

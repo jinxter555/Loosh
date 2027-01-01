@@ -13,7 +13,7 @@ namespace Loosh
 
 //------------------------------------------------------------------------
 Node Node::operator+(const Node &other) const {
-  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_INFO)
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP)
 
   return visit([&](auto&& lhs, auto&& rhs) -> Node {
     using L = decay_t<decltype(lhs)>;
@@ -36,6 +36,7 @@ Node Node::operator+(const Node &other) const {
 
 
 Node Node::operator-(const Node &other) const {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP)
   return visit([&](auto&& lhs, auto&& rhs) -> Node {
     using L = decay_t<decltype(lhs)>;
     using R = decay_t<decltype(rhs)>;
@@ -53,6 +54,7 @@ Node Node::operator-(const Node &other) const {
 }
 
 Node Node::operator*(const Node &other) const {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP)
   return visit([&](auto&& lhs, auto&& rhs) -> Node {
     using L = decay_t<decltype(lhs)>;
     using R = decay_t<decltype(rhs)>;
@@ -71,6 +73,7 @@ Node Node::operator*(const Node &other) const {
 
 
 Node Node::operator/(const Node &other) const {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_NODE_OP)
 
   return visit([&](auto&& lhs, auto&& rhs) -> Node {
     using L = decay_t<decltype(lhs)>;

@@ -68,7 +68,7 @@ Node::OpStatus Lisp::eval(Process& process, Node& code) {
     //cout << clean_function_name() +": meta:"  << code._to_str() << "\n";
     Meta &m  = dynamic_cast<Meta&>(code); //auto v = m.m_vector_array->clone();
     //return {true, code.clone()};
-    return eval_meta(process, m);
+    return eval_meta_single(process, m);
   }
   default: {
     //cout << clean_function_name() + "default: " << code <<  ", mtype: " << Node::_to_str(code.m_type) + "\n";
@@ -128,11 +128,12 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
   if(cc_vec.size() == 0) return {true, Node::create()};
 
   ////auto &node_head = cc_vec[start]->get_node();
-  auto op_node_status = eval(process, *cc_vec[start]);
+  auto op_node_status = eval_no_eval_rptr(process, *cc_vec[start]);
   
   if(!op_node_status.first) return op_node_status;
 
-  auto &node_head  = *op_node_status.second;
+  //auto &node_head  = *op_node_status.second;
+  auto &node_head  = op_node_status.second->get_node();
 
 
   switch (node_head.m_type) {
@@ -152,34 +153,50 @@ Node::OpStatus Lisp::eval(Process& process, Node::Vector& cc_vec, UnsignedIntege
     return eval_identifier_head(process, cc_vec, start+1, identifier);
   }
   */
+  case Node::Type::Meta: {
+    cout << clean_function_name() +  ":eval meta: \n";
+    cout << "node_head: " << node_head << "\n";
+    cout << "cc_vec: " << Node::_to_str(cc_vec)<< "\n";
+    //return eval_meta_head(process, dynamic_cast<Meta&>(node_head), cc_vec);
+
+    return {true, Node::create()};
+
+  }
 
   case Node::Type::Vector: { 
 
-    cout <<  clean_function_name() + "Type::Vector:" << Node::_to_str(cc_vec) << "\n";
-    cout <<  ":head:" << node_head<< "\n";
+    return eval_each_element(process, cc_vec, start);
 
-    auto rest_vec_status = eval_each_element(process, cc_vec, start+1, 1 );
+    /*
+    //cout <<  clean_function_name() + "Type::Vector:" << Node::_to_str(cc_vec) << "\n";
+    //cout <<  ":node_head:" << node_head._to_str() << "\n";
+
+    auto rest_vec_status = eval_each_element(process, cc_vec, start);
     if(!rest_vec_status.first) {
       auto msg = clean_function_name() + ": eval_each_element(...): returned error!\n";
-      return {false, Node::create(Node::Type::Null)};
+      //return {false, Node::create(Node::Type::Null)};
+      return {false, Node::create_error(Node::Error::Type::Unknown,  msg)};
     }
-    rest_vec_status.second->set(0, move(op_node_status.second));
     MYLOGGER_MSG(trace_function, "rest_vec: " + rest_vec_status.second->_to_str(), SLOG_FUNC_EVAL)
     return rest_vec_status;
+    */
 
-    //cout <<  ":rest_vec_status:" << rest_vec_status << "\n";
-    //auto &head_vec = node_head._get_vector_ref();
-    //head_vec.insert(head_vec.end(), rest_vec.begin() , rest_vec.end() );
-    //return op_node_status;
 
-    //return eval(process, node_head._get_vector_ref(), 0  ); 
   }
 
   
   default:{
-    if(cc_vec.size() == 1) return op_node_status; // already evaled the head
+    return eval_each_element(process, cc_vec, start);
+    /*
     //cout << clean_function_name() +": default: " << " node_head: " << node_head._to_str() << "\n";
-    return Lisp::eval_each_element(process, cc_vec, start);
+
+    auto rest_vec_status = eval_each_element(process, cc_vec, start );
+    if(!rest_vec_status.first) {
+      auto msg = clean_function_name() + ": eval_each_element(...): returned error!\n";
+      return {false, Node::create(Node::Type::Null)};
+    }
+    return rest_vec_status;
+    */
   }}
 
 }
@@ -335,7 +352,7 @@ Node::OpStatus Lisp::eval_each_element(Process& process, Node::Vector& cc_vec, U
   return {true, Node::create(move(result_vec))};
 }
 
-Node::OpStatus Lisp::eval_meta(Process& process, Meta& obj) {
+Node::OpStatus Lisp::eval_meta_single(Process& process, Meta& obj) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
   auto meta_class_type = obj.m_cc_class->_get_type();
   switch(meta_class_type) {
@@ -349,6 +366,26 @@ Node::OpStatus Lisp::eval_meta(Process& process, Meta& obj) {
   default:{}
   }
   return {true, obj.clone()};
+}
+
+Node::OpStatus Lisp::eval_meta_head(Process& process, Meta& obj, Node::Vector& cc_vec_code) {
+  MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
+  auto meta_class_type = obj.m_cc_class->_get_type();
+  switch(meta_class_type) {
+  case Node::Type::Op: {
+    cout << clean_function_name() + ": meta: " + obj._to_str() << "\n"
+    << Node::_to_str(cc_vec_code) << "\n";
+
+    //auto op  = obj.m_cc_class->_get_op();
+    //auto &cc_vec_code  = obj.m_vector_array->_get_vector_ref();
+    //return eval_lisp_op(process, cc_vec_code, 1, op);
+    return {true, Node::create()};
+  }
+  case Node::Type::Atom: {}
+  default:{}
+  }
+  return {true, obj.clone()};
+
 
 
 }

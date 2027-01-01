@@ -36,7 +36,18 @@ Node::OpStatus Lisp::setq(Process& process, Node::Vector& cc_vec, UnsignedIntege
     //scope->add(cc_vec[start]->_to_str(), move(value.second));
 
     //scope->add(identifier, move(value.second));
-    scope->add(identifier, process.object_register(move(value.second)));
+    // add check if an object before register
+    switch(value.second->m_type) {
+    case Node::Type::Vector:
+    case Node::Type::DeQue:
+    case Node::Type::List:
+    case Node::Type::Meta: {
+      scope->add(identifier, process.object_register(move(value.second)));
+      break;
+    }
+    default: { scope->add(identifier, move(value.second));
+    }}
+
 
     //cout << "scope after setq: scope---:\n" <<  scope->_to_str() << "\n---\n\n";
 
@@ -415,7 +426,7 @@ Node::OpStatus Lisp::defmacro(Process& process, Node::Vector& cc_vec, UnsignedIn
 
 Node::OpStatus Lisp::call_macro(Process& process, Node::Vector& cc_vec_code, int start) {
   MYLOGGER(trace_function, clean_function_name(), clean_function_name(), SLOG_FUNC_EVAL)
-  cout << clean_function_name() +  ": call macro!\n";
+  cout << clean_function_name() +  ": call macro: " + Node::_to_str(cc_vec_code) +  "\n";
   return {true, Node::create(5555555l)};
 
 }

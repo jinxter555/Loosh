@@ -60,7 +60,8 @@ public:
   Node::OpStatus eval_eval(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start);
 
   Node::OpStatus eval_lisp_op(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, Op op);
-  Node::OpStatus eval_meta(Process& process, Meta& obj);
+  Node::OpStatus eval_meta_single(Process& process, Meta& obj);
+  Node::OpStatus eval_meta_head(Process& process, Meta& obj, Node::Vector& cc_vec_code);
   Node::OpStatus eval_identifier_head(Process& process, Node::Vector& cc_vec_code, UnsignedInteger start, string identifier);
 
    // eval individual items and return vec
